@@ -14,6 +14,8 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- Mammoth.js for .docx Story Book text extraction -->
   <script src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"></script>
+  <!-- Supabase cloud database and storage -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
     tailwind.config = {
@@ -116,30 +118,21 @@
     </div>
   </div>
 
-  <!-- Owner PIN Login / Setup Modal -->
+  <!-- Owner email verification modal -->
   <div id="owner-login-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="stone-card rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-bronze/40">
       <div class="flex items-center gap-3 mb-4">
-        <div class="w-10 h-10 rounded-xl bg-bronze/15 border border-bronze/40 flex items-center justify-center shrink-0">
-          <i data-lucide="lock-keyhole" class="w-5 h-5 text-bronzelight"></i>
-        </div>
-        <div>
-          <h3 id="owner-modal-title" class="font-display text-lg font-bold text-stone-100 leading-tight">Owner Access</h3>
-          <p id="owner-modal-sub" class="text-xs text-stone-400">Enter your 4–6 digit PIN to unlock editing</p>
-        </div>
+        <div class="w-10 h-10 rounded-xl bg-bronze/15 border border-bronze/40 flex items-center justify-center shrink-0"><i data-lucide="mail" class="w-5 h-5 text-bronzelight"></i></div>
+        <div><h3 id="owner-modal-title" class="font-display text-lg font-bold text-stone-100">Owner Access</h3><p id="owner-modal-sub" class="text-xs text-stone-400">Sign in with your owner email.</p></div>
       </div>
       <div class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-1.5">Owner PIN</label>
-          <input id="owner-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
-            onkeydown="if(event.key==='Enter') window.submitOwnerPin()"
-            class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-base tracking-[0.35em] text-center" />
+        <div><label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-1.5">Owner Email</label>
+          <input id="owner-email-input" type="email" autocomplete="email" value="sandev400@gmail.com" placeholder="you@example.com" onkeydown="if(event.key==='Enter') window.submitOwnerLogin()" class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm" />
           <p id="owner-pin-error" class="hidden text-xs text-red-400 mt-1.5"></p>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="window.closeOwnerLogin()" class="px-4 py-2 rounded-xl border border-stoneborder text-stone-300 hover:bg-stone-800 text-sm font-medium transition">Cancel</button>
-          <button type="button" id="owner-login-submit" onclick="window.submitOwnerPin()" class="px-5 py-2 rounded-xl bg-bronze hover:bg-bronzelight text-stone-950 font-bold text-sm transition">Unlock</button>
-        </div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="window.closeOwnerLogin()" class="px-4 py-2 rounded-xl border border-stoneborder text-stone-300 text-sm">Cancel</button>
+          <button type="button" id="owner-login-submit" onclick="window.submitOwnerLogin()" class="px-5 py-2 rounded-xl bg-bronze hover:bg-bronzelight text-stone-950 font-bold text-sm">Send Sign-in Link</button></div>
+        <p class="text-[11px] text-stone-500">A secure sign-in link will be sent to the owner email. Editing is available only to the verified owner.</p>
       </div>
     </div>
   </div>
@@ -154,7 +147,7 @@
           </div>
           <div>
             <h2 class="font-display text-lg font-bold text-stone-100 leading-tight">Settings &amp; Profile</h2>
-            <p class="text-xs text-stone-400">Customize avatar, creator name, branding, issues, reader defaults &amp; PIN</p>
+            <p class="text-xs text-stone-400">Customize avatar, creator name, branding, issues and reader defaults</p>
           </div>
         </div>
         <button type="button" onclick="window.closeSettings()" class="p-2 rounded-xl text-stone-400 hover:text-white hover:bg-stone-800 transition">
@@ -167,7 +160,7 @@
         <button type="button" id="tab-btn-profile" onclick="window.switchSettingsTab('profile')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-bronze text-bronzelight transition whitespace-nowrap">Profile &amp; Branding</button>
         <button type="button" id="tab-btn-reader" onclick="window.switchSettingsTab('reader')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition whitespace-nowrap">Reader &amp; Theme</button>
         <button type="button" id="tab-btn-issues" onclick="window.switchSettingsTab('issues')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition whitespace-nowrap">Manage Issues</button>
-        <button type="button" id="tab-btn-security" onclick="window.switchSettingsTab('security')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition whitespace-nowrap">Security (PIN)</button>
+        <button type="button" id="tab-btn-security" onclick="window.switchSettingsTab('security')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition whitespace-nowrap">Security</button>
         <button type="button" id="tab-btn-data" onclick="window.switchSettingsTab('data')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition whitespace-nowrap">Data</button>
       </div>
 
@@ -294,35 +287,14 @@
           <div id="manage-issues-list" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
         </div>
 
-        <!-- Tab 4: Security (Change / Reset PIN) -->
+        <!-- Tab 4: Security -->
         <div id="tab-panel-security" class="hidden space-y-5">
           <div class="p-4 rounded-2xl bg-[#141210] border border-stoneborder">
-            <h4 class="text-sm font-semibold text-stone-100 flex items-center gap-2 mb-1">
-              <i data-lucide="shield-check" class="w-4 h-4 text-bronzelight"></i>
-              Owner-Only Lock Protection
-            </h4>
-            <p class="text-xs text-stone-400">Share links include <code class="text-bronzelight">?mode=reader</code> so visitors stay in Read-Only Reader Mode. Only your private PIN unlocks editing.</p>
+            <h4 class="text-sm font-semibold text-stone-100 flex items-center gap-2 mb-2"><i data-lucide="shield-check" class="w-4 h-4 text-bronzelight"></i>Secure owner access</h4>
+            <p class="text-xs text-stone-400">Owner editing is protected by Supabase email verification and database access policies. Shared reader links remain read-only.</p>
+            <p class="text-xs text-stone-300 mt-3">Owner account: <strong class="text-bronzelight">sandev400@gmail.com</strong></p>
           </div>
-          <div class="space-y-3">
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-1.5">New Owner PIN (4–6 digits)</label>
-              <input id="set-new-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
-                class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm tracking-widest" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Confirm New PIN</label>
-              <input id="set-confirm-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
-                class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm tracking-widest" />
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="window.updateOwnerPin()" class="px-4 py-2 rounded-xl bg-bronze/20 border border-bronze/50 text-bronzelight hover:bg-bronze/30 text-xs font-semibold transition">
-                Update Owner PIN
-              </button>
-              <button type="button" onclick="window.resetOwnerPin()" class="px-4 py-2 rounded-xl border border-stoneborder text-stone-400 hover:text-red-400 hover:border-red-500/40 text-xs font-semibold transition">
-                Clear / Reset PIN
-              </button>
-            </div>
-          </div>
+          <button type="button" onclick="window.lockReaderMode()" class="px-4 py-2 rounded-xl border border-stoneborder text-stone-300 hover:text-white text-xs font-semibold">Sign out of Owner Mode</button>
         </div>
 
         <!-- Tab 5: Data -->
@@ -423,7 +395,6 @@
       const STORAGE_KEYS = {
         settings: 'shadowverse_settings_v4',
         comics: 'shadowverse_library_v4',
-        pinHash: 'shadowverse_owner_pin_v4',
         sessionUnlocked: 'shadowverse_unlocked_v4'
       };
 
@@ -602,7 +573,12 @@
       let settingsDraft = { ...DEFAULT_SETTINGS };
       let comics = [];
       let isOwnerUnlocked = false;
-      let ownerPinHash = '';
+      let supabaseClient = null;
+      const SUPABASE_URL = 'https://whqpouykhxjxayegobub.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_erNABbTncno3MSViQNEQRA_Ml8SKNL4';
+      const OWNER_EMAIL = 'sandev400@gmail.com';
+      let cloudSyncRunning = false;
+      let cloudSyncPending = false;
       let uploadTab = 'comic'; // 'comic' | 'story'
       let uploadDraft = {
         series: '',
@@ -655,21 +631,104 @@
 
       function saveComicsToStorage() {
         const ok = safeSet(localStorage, STORAGE_KEYS.comics, JSON.stringify(comics));
-        if (!ok) {
-          showToast('Storage quota reached! Try fewer pages or delete older items.', 'error');
-        }
+        if (!ok) showToast('Browser storage is full. Cloud sync will still be attempted.', 'error');
+        if (ok && isOwnerUnlocked && supabaseClient) syncComicsToCloud();
         return ok;
       }
 
       function loadOwnerState() {
-        ownerPinHash = safeGet(localStorage, STORAGE_KEYS.pinHash, '');
-        if (isReaderModeLockedByUrl()) {
-          isOwnerUnlocked = false;
-          safeRemove(sessionStorage, STORAGE_KEYS.sessionUnlocked);
-        } else {
-          isOwnerUnlocked = safeGet(sessionStorage, STORAGE_KEYS.sessionUnlocked, '') === '1';
-        }
+        isOwnerUnlocked = false;
+        if (isReaderModeLockedByUrl()) safeRemove(sessionStorage, STORAGE_KEYS.sessionUnlocked);
         updateOwnerUI();
+      }
+
+      async function uploadComicAssets(comic) {
+        const copy = JSON.parse(JSON.stringify(comic));
+        if (!Array.isArray(copy.pages)) return copy;
+        for (let i = 0; i < copy.pages.length; i++) {
+          const page = copy.pages[i];
+          if (!page || typeof page.dataUrl !== 'string' || !page.dataUrl.startsWith('data:')) continue;
+          const blob = await (await fetch(page.dataUrl)).blob();
+          const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+          const path = `${String(copy.id).replace(/[^a-zA-Z0-9_-]/g, '_')}/page-${i + 1}.${ext}`;
+          const { error: uploadError } = await supabaseClient.storage.from('comic-pages').upload(path, blob, { upsert: true, contentType: blob.type || 'image/jpeg' });
+          if (uploadError) throw uploadError;
+          const { data } = supabaseClient.storage.from('comic-pages').getPublicUrl(path);
+          page.dataUrl = data.publicUrl;
+        }
+        return copy;
+      }
+
+      async function syncComicsToCloud() {
+        if (!supabaseClient || !isOwnerUnlocked) return;
+        if (cloudSyncRunning) { cloudSyncPending = true; return; }
+        cloudSyncRunning = true;
+        try {
+          const cloudReady = [];
+          for (const comic of comics) cloudReady.push(await uploadComicAssets(comic));
+          const rows = cloudReady.map(item => ({ id: item.id, data: item, updated_at: new Date().toISOString() }));
+          if (rows.length) {
+            const { error } = await supabaseClient.from('comics').upsert(rows, { onConflict: 'id' });
+            if (error) throw error;
+          }
+          comics = cloudReady;
+          safeSet(localStorage, STORAGE_KEYS.comics, JSON.stringify(comics));
+        } catch (e) {
+          console.error('Cloud sync failed:', e);
+          showToast('Cloud sync failed: ' + (e.message || 'Please try again.'), 'error');
+        } finally {
+          cloudSyncRunning = false;
+          if (cloudSyncPending) { cloudSyncPending = false; setTimeout(() => syncComicsToCloud(), 0); }
+        }
+      }
+
+      async function loadCloudComics(isOwner = false) {
+        if (!supabaseClient) return;
+        const { data, error } = await supabaseClient.from('comics').select('id,data').order('created_at', { ascending: true });
+        if (error) throw error;
+        const cloudItems = (data || []).map(row => row.data).filter(Boolean);
+        if (isOwner) {
+          const cloudIds = new Set(cloudItems.map(item => item.id));
+          const localOnly = comics.filter(item => item && item.id && !cloudIds.has(item.id));
+          comics = [...cloudItems, ...localOnly];
+          safeSet(localStorage, STORAGE_KEYS.comics, JSON.stringify(comics));
+          if (localOnly.length || !cloudItems.length) await syncComicsToCloud();
+        } else if (cloudItems.length) {
+          comics = cloudItems;
+          safeSet(localStorage, STORAGE_KEYS.comics, JSON.stringify(comics));
+        }
+        handleRoute();
+      }
+
+      async function initializeCloud() {
+        try {
+          if (!window.supabase || !window.supabase.createClient) throw new Error('Supabase library did not load.');
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          const { data: { session } } = await supabaseClient.auth.getSession();
+          if (session && session.user && (session.user.email || '').toLowerCase() === OWNER_EMAIL) {
+            isOwnerUnlocked = !isReaderModeLockedByUrl();
+            updateOwnerUI();
+            await loadCloudComics(true);
+          } else {
+            isOwnerUnlocked = false; updateOwnerUI();
+            await loadCloudComics(false);
+          }
+          supabaseClient.auth.onAuthStateChange((event, sessionNow) => {
+            const isOwner = !!(sessionNow && sessionNow.user && (sessionNow.user.email || '').toLowerCase() === OWNER_EMAIL);
+            isOwnerUnlocked = isOwner && !isReaderModeLockedByUrl();
+            updateOwnerUI();
+            if (isOwnerUnlocked) {
+              window.closeOwnerLogin();
+              setTimeout(async () => {
+                try { await loadCloudComics(true); showToast('Owner signed in. Cloud library synced.', 'success'); }
+                catch (e) { showToast('Could not load cloud library: ' + e.message, 'error'); }
+              }, 0);
+            } else if (event === 'SIGNED_OUT') { handleRoute(); }
+          });
+        } catch (e) {
+          console.error('Supabase initialization:', e);
+          showToast('Cloud connection issue: ' + e.message, 'error');
+        }
       }
 
       function refreshIcons() {
@@ -803,108 +862,44 @@
         });
       }
 
-      // --- Owner PIN Controls ---
+      // --- Supabase Email Owner Controls ---
       window.openOwnerLogin = function () {
         if (isReaderModeLockedByUrl()) return;
         const modal = document.getElementById('owner-login-modal');
-        const title = document.getElementById('owner-modal-title');
-        const sub = document.getElementById('owner-modal-sub');
-        const submit = document.getElementById('owner-login-submit');
-        const input = document.getElementById('owner-pin-input');
+        const input = document.getElementById('owner-email-input');
         const err = document.getElementById('owner-pin-error');
-
-        err.classList.add('hidden');
-        input.value = '';
-        if (!ownerPinHash) {
-          title.textContent = 'Create Owner PIN';
-          sub.textContent = 'Set a 4–6 digit PIN to protect editing & settings';
-          submit.textContent = 'Create & Unlock';
-        } else {
-          title.textContent = 'Owner Access';
-          sub.textContent = 'Enter your 4–6 digit PIN to unlock editing';
-          submit.textContent = 'Unlock';
-        }
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        setTimeout(() => input.focus(), 80);
-        refreshIcons();
+        input.value = OWNER_EMAIL; err.classList.add('hidden');
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+        setTimeout(() => input.focus(), 80); refreshIcons();
       };
-
       window.closeOwnerLogin = function () {
         const modal = document.getElementById('owner-login-modal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        modal.classList.add('hidden'); modal.classList.remove('flex');
       };
-
-      window.submitOwnerPin = function () {
-        const pin = (document.getElementById('owner-pin-input').value || '').trim();
+      window.submitOwnerLogin = async function () {
+        const email = (document.getElementById('owner-email-input').value || '').trim().toLowerCase();
         const err = document.getElementById('owner-pin-error');
-        if (!/^\d{4,6}$/.test(pin)) {
-          err.textContent = 'Please enter a 4 to 6 digit numeric PIN.';
-          err.classList.remove('hidden');
-          return;
-        }
-        const hashed = simpleHash(pin);
-        if (!ownerPinHash) {
-          ownerPinHash = hashed;
-          safeSet(localStorage, STORAGE_KEYS.pinHash, hashed);
-          isOwnerUnlocked = true;
-          safeSet(sessionStorage, STORAGE_KEYS.sessionUnlocked, '1');
-          window.closeOwnerLogin();
-          updateOwnerUI();
-          handleRoute();
-          showToast('Owner PIN set! You are now in Owner Mode.', 'success');
-        } else if (hashed === ownerPinHash) {
-          isOwnerUnlocked = true;
-          safeSet(sessionStorage, STORAGE_KEYS.sessionUnlocked, '1');
-          window.closeOwnerLogin();
-          updateOwnerUI();
-          handleRoute();
-          showToast('Owner Mode unlocked!', 'success');
-        } else {
-          err.textContent = 'Incorrect PIN. Please try again.';
-          err.classList.remove('hidden');
-        }
+        const submit = document.getElementById('owner-login-submit');
+        err.classList.add('hidden');
+        if (email !== OWNER_EMAIL) { err.textContent = 'This email is not authorized for owner access.'; err.classList.remove('hidden'); return; }
+        if (!supabaseClient) { err.textContent = 'Cloud service is not ready. Refresh the page and try again.'; err.classList.remove('hidden'); return; }
+        submit.disabled = true; submit.textContent = 'Sending...';
+        try {
+          const { error } = await supabaseClient.auth.signInWithOtp({ email: OWNER_EMAIL, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+          if (error) throw error;
+          err.textContent = 'Sign-in link sent. Open the email and click the link on this device.';
+          err.classList.remove('hidden'); err.classList.remove('text-red-400'); err.classList.add('text-emerald-400');
+          showToast('Sign-in link sent to ' + OWNER_EMAIL, 'success');
+        } catch (e) { err.textContent = e.message || 'Could not send sign-in link.'; err.classList.remove('hidden'); }
+        finally { submit.disabled = false; submit.textContent = 'Send Sign-in Link'; }
       };
 
-      window.lockReaderMode = function () {
-        isOwnerUnlocked = false;
-        safeRemove(sessionStorage, STORAGE_KEYS.sessionUnlocked);
+      window.lockReaderMode = async function () {
+        if (supabaseClient) { try { await supabaseClient.auth.signOut(); } catch (e) { console.error(e); } }
+        isOwnerUnlocked = false; safeRemove(sessionStorage, STORAGE_KEYS.sessionUnlocked);
         updateOwnerUI();
-        if (window.location.hash.startsWith('#/upload')) {
-          window.navigate('#/');
-        } else {
-          handleRoute();
-        }
-        showToast('Locked in Read-Only Reader Mode.', 'info');
-      };
-
-      window.updateOwnerPin = function () {
-        if (!isOwnerUnlocked) return;
-        const p1 = (document.getElementById('set-new-pin').value || '').trim();
-        const p2 = (document.getElementById('set-confirm-pin').value || '').trim();
-        if (!/^\d{4,6}$/.test(p1)) {
-          showToast('New PIN must be 4 to 6 digits.', 'error');
-          return;
-        }
-        if (p1 !== p2) {
-          showToast('PIN entries do not match.', 'error');
-          return;
-        }
-        ownerPinHash = simpleHash(p1);
-        safeSet(localStorage, STORAGE_KEYS.pinHash, ownerPinHash);
-        document.getElementById('set-new-pin').value = '';
-        document.getElementById('set-confirm-pin').value = '';
-        showToast('Owner PIN updated!', 'success');
-      };
-
-      window.resetOwnerPin = async function () {
-        if (!isOwnerUnlocked) return;
-        const ok = await showConfirm('Reset Owner PIN?', 'Clear your saved PIN? Next time you click Owner, you can set a new PIN.');
-        if (!ok) return;
-        ownerPinHash = '';
-        safeRemove(localStorage, STORAGE_KEYS.pinHash);
-        showToast('Owner PIN cleared.', 'info');
+        if (window.location.hash.startsWith('#/upload')) window.navigate('#/'); else handleRoute();
+        showToast('Signed out. Reader Mode is active.', 'info');
       };
 
       // --- Settings Modal ---
@@ -1238,6 +1233,10 @@
         const ok = await showConfirm('Delete Item?', `Permanently remove ${title} from your ${appSettings.appName || 'ShadowVerse'} library?`);
         if (!ok) return;
         comics = comics.filter(c => c.id !== id);
+        if (supabaseClient && isOwnerUnlocked) {
+          const { error } = await supabaseClient.from('comics').delete().eq('id', id);
+          if (error) showToast('Cloud delete failed: ' + error.message, 'error');
+        }
         saveComicsToStorage();
         showToast('Item deleted from library.', 'info');
         if (fromSettings) {
@@ -1838,6 +1837,7 @@
       loadComics();
       loadOwnerState();
       handleRoute();
+      initializeCloud();
     })();
   </script>
 </body>
