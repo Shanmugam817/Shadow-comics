@@ -72,7 +72,7 @@
     ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
     .comic-page-shadow {
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(194, 136, 64, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(200, 145, 70, 0.22);
     }
     .stone-card {
       background: linear-gradient(180deg, #1b1e26 0%, #14161c 100%);
@@ -88,14 +88,14 @@
   <!-- Toast Notifications -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Custom Confirm Modal (No alert/confirm) -->
+  <!-- Custom Confirm Modal -->
   <div id="confirm-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="stone-card rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stoneborder">
       <h3 class="font-display text-xl text-bronzelight font-bold mb-2" id="confirm-title">Confirm Action</h3>
       <p class="text-stone-300 text-sm mb-6" id="confirm-message">Are you sure?</p>
       <div class="flex justify-end gap-3">
-        <button id="confirm-cancel" class="px-4 py-2 rounded-xl border border-stoneborder text-stone-300 hover:bg-stone-800 text-sm font-medium transition">Cancel</button>
-        <button id="confirm-ok" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-white text-sm font-semibold transition">Confirm</button>
+        <button type="button" id="confirm-cancel" class="px-4 py-2 rounded-xl border border-stoneborder text-stone-300 hover:bg-stone-800 text-sm font-medium transition">Cancel</button>
+        <button type="button" id="confirm-ok" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-white text-sm font-semibold transition">Confirm</button>
       </div>
     </div>
   </div>
@@ -138,7 +138,7 @@
           </div>
           <div>
             <h2 class="font-display text-lg font-bold text-stone-100 leading-tight">Settings &amp; Profile</h2>
-            <p class="text-xs text-stone-400">Customize avatar, creator name, app branding, reader defaults &amp; PIN</p>
+            <p class="text-xs text-stone-400">Customize avatar, creator name, branding, issues, reader defaults &amp; PIN</p>
           </div>
         </div>
         <button type="button" onclick="window.closeSettings()" class="p-2 rounded-xl text-stone-400 hover:text-white hover:bg-stone-800 transition">
@@ -150,6 +150,7 @@
       <div class="px-6 pt-3 border-b border-stoneborder flex gap-2 bg-[#141210] overflow-x-auto">
         <button type="button" id="tab-btn-profile" onclick="window.switchSettingsTab('profile')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-bronze text-bronzelight transition whitespace-nowrap">Profile &amp; Branding</button>
         <button type="button" id="tab-btn-reader" onclick="window.switchSettingsTab('reader')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition whitespace-nowrap">Reader &amp; Theme</button>
+        <button type="button" id="tab-btn-issues" onclick="window.switchSettingsTab('issues')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition whitespace-nowrap">Manage Issues</button>
         <button type="button" id="tab-btn-security" onclick="window.switchSettingsTab('security')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition whitespace-nowrap">Security (PIN)</button>
         <button type="button" id="tab-btn-data" onclick="window.switchSettingsTab('data')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition whitespace-nowrap">Data</button>
       </div>
@@ -181,12 +182,12 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-1.5">Creator Name</label>
-              <input id="set-creator-name" type="text" placeholder="e.g., Yugan Studio"
+              <input id="set-creator-name" type="text" placeholder="e.g., ShadowVerse Studio"
                 class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Studio Bio / Tagline</label>
-              <input id="set-bio" type="text" placeholder="Ancient Tamil Comic Creator"
+              <input id="set-bio" type="text" placeholder="Ancient Tamil Superhero Comic Universe"
                 class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm font-tamil" />
             </div>
           </div>
@@ -216,8 +217,8 @@
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-2">Theme Accent Color</label>
             <div class="grid grid-cols-3 gap-3">
-              <button type="button" onclick="window.selectThemeDraft('bronze')" data-theme-btn="bronze" class="p-3 rounded-xl border border-stoneborder bg-[#141210] text-center hover:border-[#c28840] transition">
-                <div class="w-6 h-6 rounded-full bg-[#c28840] mx-auto mb-1.5 shadow"></div>
+              <button type="button" onclick="window.selectThemeDraft('bronze')" data-theme-btn="bronze" class="p-3 rounded-xl border border-stoneborder bg-[#141210] text-center hover:border-[#c89146] transition">
+                <div class="w-6 h-6 rounded-full bg-[#c89146] mx-auto mb-1.5 shadow"></div>
                 <span class="text-xs font-medium text-stone-200 block">Bronze &amp; Indigo</span>
               </button>
               <button type="button" onclick="window.selectThemeDraft('ember')" data-theme-btn="ember" class="p-3 rounded-xl border border-stoneborder bg-[#141210] text-center hover:border-[#ea580c] transition">
@@ -245,21 +246,39 @@
               <select id="set-default-zoom" class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm">
                 <option value="fit-height">Fit Height</option>
                 <option value="fit-width">Fit Width</option>
-                <option value="actual">100% Actual Size</option>
+                <option value="actual">100% Original</option>
               </select>
             </div>
           </div>
 
-          <label class="flex items-center gap-3 p-3.5 rounded-xl bg-[#141210] border border-stoneborder cursor-pointer">
-            <input id="set-default-notes" type="checkbox" class="w-4 h-4 accent-[#c28840] rounded" />
+          <label class="flex items-center justify-between p-4 rounded-2xl bg-[#141210] border border-stoneborder cursor-pointer">
             <div>
-              <span class="text-sm font-medium text-stone-200 block">Open Story Notes drawer by default</span>
-              <span class="text-xs text-stone-400">Automatically shows English &amp; Tamil notes when reading an issue.</span>
+              <span class="text-sm font-semibold text-stone-100 block">Open Story Notes by Default</span>
+              <span class="text-xs text-stone-400">Automatically open the English/Tamil notes drawer when reading</span>
             </div>
+            <input id="set-default-notes" type="checkbox" class="w-5 h-5 accent-[#c89146] rounded cursor-pointer" />
           </label>
         </div>
 
-        <!-- Tab 3: Security (Change PIN) -->
+        <!-- Tab 3: Manage Issues (Owner Only) -->
+        <div id="tab-panel-issues" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#141210] border border-stoneborder">
+            <div>
+              <h4 class="text-sm font-semibold text-stone-100 flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 text-bronzelight"></i>
+                Manage &amp; Delete Issues
+              </h4>
+              <p class="text-xs text-stone-400 mt-0.5">Delete individual comic issues or restore the default showcase comic.</p>
+            </div>
+            <button type="button" onclick="window.restoreShowcaseComic()" class="px-3.5 py-2 rounded-xl bg-bronze/20 border border-bronze/50 text-bronzelight hover:bg-bronze/30 text-xs font-semibold transition shrink-0 flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              Restore Showcase
+            </button>
+          </div>
+          <div id="manage-issues-list" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Tab 4: Security (Change PIN) -->
         <div id="tab-panel-security" class="hidden space-y-5">
           <div class="p-4 rounded-2xl bg-[#141210] border border-stoneborder">
             <h4 class="text-sm font-semibold text-stone-100 flex items-center gap-2 mb-1">
@@ -285,7 +304,7 @@
           </div>
         </div>
 
-        <!-- Tab 4: Data -->
+        <!-- Tab 5: Data -->
         <div id="tab-panel-data" class="hidden space-y-5">
           <div class="p-4 rounded-2xl bg-[#141210] border border-stoneborder flex items-center justify-between">
             <div>
@@ -369,7 +388,7 @@
           <div id="header-avatar" class="w-7 h-7 rounded-full overflow-hidden border border-bronze/50 bg-indigoancient/50 flex items-center justify-center shrink-0">
             <i data-lucide="user" class="w-4 h-4 text-bronzelight"></i>
           </div>
-          <span id="header-creator-name" class="hidden sm:inline text-xs font-medium text-stone-200 max-w-[110px] truncate">Yugan Studio</span>
+          <span id="header-creator-name" class="hidden sm:inline text-xs font-medium text-stone-200 max-w-[110px] truncate">ShadowVerse Studio</span>
           <i data-lucide="settings" class="w-3.5 h-3.5 text-stone-400"></i>
         </button>
       </nav>
@@ -384,10 +403,10 @@
       'use strict';
 
       const STORAGE_KEYS = {
-        settings: 'yugan_comics_settings_v2',
-        comics: 'yugan_comics_library_v2',
-        pinHash: 'yugan_comics_owner_pin_v2',
-        sessionUnlocked: 'yugan_comics_unlocked_v2'
+        settings: 'shadowverse_settings_v3',
+        comics: 'shadowverse_library_v3',
+        pinHash: 'shadowverse_owner_pin_v3',
+        sessionUnlocked: 'shadowverse_unlocked_v3'
       };
 
       const DEFAULT_SETTINGS = {
@@ -426,7 +445,7 @@
       // --- Simple Deterministic PIN Hash ---
       function simpleHash(str) {
         let h = 2166136261;
-        const input = 'yugan-stone-salt:' + String(str);
+        const input = 'shadowverse-salt:' + String(str);
         for (let i = 0; i < input.length; i++) {
           h ^= input.charCodeAt(i);
           h = Math.imul(h, 16777619);
@@ -480,7 +499,7 @@
           ${emblemSvg}
           <line x1="250" y1="${showEmblems ? 495 : 350}" x2="550" y2="${showEmblems ? 495 : 350}" stroke="${accent}" stroke-opacity="0.5" stroke-width="2"/>
           ${lineEls}
-          <text x="400" y="1032" text-anchor="middle" fill="#a8a29e" font-family="Cinzel, serif" font-size="14" letter-spacing="3">YUGAN • KAZHUGU-PULI</text>
+          <text x="400" y="1032" text-anchor="middle" fill="#a8a29e" font-family="Cinzel, serif" font-size="14" letter-spacing="3">SHADOWVERSE • KAZHUGU-PULI</text>
         </svg>`;
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       }
@@ -490,7 +509,7 @@
         title: 'Yugan: Kazhugu-Puli (Issue #1)',
         subtitle: 'யுகன்: கழுகு-புலி — காவிரி பள்ளத்தாக்கின் காவலன்',
         description: 'Quiet stone-sculptor Yugan discovers the ancient twin gauntlets of Eagle (Water) and Tiger (Fire) beneath the Kaveri valley. Across five acts, he must master both elements and stop warlord Bhasma from draining the sacred river.',
-        author: 'Yugan Studio',
+        author: 'ShadowVerse Studio',
         createdAt: Date.now() - 86400000,
         isShowcase: true,
         pages: [
@@ -501,7 +520,7 @@
               'Beneath the Kaveri granite quarry,',
               'Yugan awakens the twin gauntlets:',
               'Kazhugu (Water) & Puli (Fire).'
-            ], '#c28840', 'ACT I', true),
+            ], '#c89146', 'ACT I', true),
             noteEn: 'Act I: Tremors split the quarry floor along the Kaveri valley. Yugan falls into the buried sanctuary and binds the twin ancient gauntlets—covering his face with an indigo cloth mask to protect his village.',
             noteTa: 'பாகம் 1: காவிரிப் பள்ளத்தாக்கில் ஏற்பட்ட நிலநடுக்கத்தால் திறந்த பாதாள மண்டபத்தில், சிற்பியான யுகன் கழுகு (நீர்) மற்றும் புலி (நெருப்பு) கையுறைகளைக் கண்டெடுத்து அணிகிறான்.'
           },
@@ -534,7 +553,7 @@
               'No cape, no modern gear—only discipline.',
               'Under monsoon rain, Yugan climbs solo',
               'to shatter the monolith draining Kaveri.'
-            ], '#dfa75e', 'ACT IV', false),
+            ], '#e4b168', 'ACT IV', false),
             noteEn: 'Act IV: Villagers rally beneath the storm. Yugan climbs the wet granite tiers solo, deflecting arrows with a water dome and breaking the iron winch chains with tiger-fire.',
             noteTa: 'பாகம் 4: பெருமழைக்கு நடுவே மக்கள் துணையுடன் மலைக்கோட்டையில் ஏறும் யுகன், வறட்சியை உருவாக்கும் கரும்பாறையை இரு கையுறைகளாலும் பிளக்கிறான்.'
           },
@@ -584,9 +603,8 @@
           const raw = safeGet(localStorage, STORAGE_KEYS.comics, '');
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              const hasShowcase = parsed.some(c => c.id === SHOWCASE_COMIC.id);
-              comics = hasShowcase ? parsed : [...parsed, SHOWCASE_COMIC];
+            if (Array.isArray(parsed)) {
+              comics = parsed;
               return;
             }
           }
@@ -611,9 +629,11 @@
       }
 
       function refreshIcons() {
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
-        }
+        try {
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        } catch (e) {}
       }
 
       function applySettingsToUI() {
@@ -846,6 +866,7 @@
         document.getElementById('set-comics-count').textContent = String(comics.length);
         renderAvatarDraft();
         highlightThemeBtns();
+        renderManageIssuesList();
         window.switchSettingsTab('profile');
         const modal = document.getElementById('settings-modal');
         modal.classList.remove('hidden');
@@ -860,17 +881,21 @@
       };
 
       window.switchSettingsTab = function (tab) {
-        ['profile', 'reader', 'security', 'data'].forEach(t => {
-          document.getElementById(`tab-panel-${t}`).classList.toggle('hidden', t !== tab);
+        ['profile', 'reader', 'issues', 'security', 'data'].forEach(t => {
+          const panel = document.getElementById(`tab-panel-${t}`);
           const btn = document.getElementById(`tab-btn-${t}`);
-          if (t === tab) {
-            btn.classList.add('border-bronze', 'text-bronzelight');
-            btn.classList.remove('border-transparent', 'text-stone-400');
-          } else {
-            btn.classList.remove('border-bronze', 'text-bronzelight');
-            btn.classList.add('border-transparent', 'text-stone-400');
+          if (panel) panel.classList.toggle('hidden', t !== tab);
+          if (btn) {
+            if (t === tab) {
+              btn.classList.add('border-bronze', 'text-bronzelight');
+              btn.classList.remove('border-transparent', 'text-stone-400');
+            } else {
+              btn.classList.remove('border-bronze', 'text-bronzelight');
+              btn.classList.add('border-transparent', 'text-stone-400');
+            }
           }
         });
+        if (tab === 'issues') renderManageIssuesList();
       };
 
       function renderAvatarDraft() {
@@ -925,10 +950,56 @@
         };
         saveSettingsToStorage();
         window.closeSettings();
-        showToast('Settings & profile saved!', 'success');
-        if (!window.location.hash.startsWith('#/read/') && !window.location.hash.startsWith('#/upload')) {
-          renderLibraryView();
+        showToast('Settings saved!', 'success');
+        handleRoute();
+      };
+
+      function renderManageIssuesList() {
+        const listEl = document.getElementById('manage-issues-list');
+        const countEl = document.getElementById('set-comics-count');
+        if (countEl) countEl.textContent = String(comics.length);
+        if (!listEl) return;
+
+        if (!comics.length) {
+          listEl.innerHTML = `
+            <div class="p-6 text-center rounded-2xl bg-[#141210] border border-dashed border-stoneborder">
+              <p class="text-sm text-stone-400">Your library is empty. Click <strong class="text-bronzelight">Restore Showcase</strong> above to bring back Issue #1.</p>
+            </div>`;
+          return;
         }
+
+        listEl.innerHTML = comics.map(c => {
+          const cover = c.pages && c.pages[0] ? c.pages[0].dataUrl : '';
+          return `
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-[#141210] border border-stoneborder hover:border-bronze/40 transition">
+              <div class="w-11 h-14 rounded-lg overflow-hidden bg-black/40 border border-stoneborder shrink-0">
+                ${cover ? `<img src="${cover}" alt="${escapeHtml(c.title)}" class="w-full h-full object-cover" />` : ''}
+              </div>
+              <div class="flex-1 min-w-0">
+                <h5 class="text-sm font-semibold text-stone-100 truncate">${escapeHtml(c.title)}</h5>
+                <p class="text-[11px] text-stone-400 mt-0.5">${c.pages.length} Page(s) • ${c.isShowcase ? 'Showcase' : 'Custom Upload'}</p>
+              </div>
+              <button type="button" onclick="window.deleteComic('${escapeHtml(c.id)}', true)" class="px-3 py-1.5 rounded-lg bg-red-950/60 border border-red-800/60 text-red-300 hover:bg-red-800 hover:text-white text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                Delete
+              </button>
+            </div>`;
+        }).join('');
+        refreshIcons();
+      }
+
+      window.restoreShowcaseComic = function () {
+        if (!isOwnerUnlocked) return;
+        const exists = comics.some(c => c.id === SHOWCASE_COMIC.id);
+        if (exists) {
+          showToast('Default Showcase Issue #1 is already in your library.', 'info');
+          return;
+        }
+        comics.push(SHOWCASE_COMIC);
+        saveComicsToStorage();
+        renderManageIssuesList();
+        renderLibraryView();
+        showToast('Restored Yugan: Kazhugu-Puli (Issue #1)!', 'success');
       };
 
       window.resetAllSettings = async function () {
@@ -1017,7 +1088,7 @@
                   <button type="button" onclick="window.copyShare('${escapeHtml(shareUrl)}')" title="Copy Read-Only Share Link" class="p-2 rounded-xl border border-stoneborder text-stone-300 hover:text-bronzelight hover:border-bronze/60 transition">
                     <i data-lucide="link" class="w-4 h-4"></i>
                   </button>
-                  ${isOwnerUnlocked && !comic.isShowcase ? `
+                  ${isOwnerUnlocked ? `
                     <button type="button" onclick="window.deleteComic('${escapeHtml(comic.id)}')" title="Delete Issue" class="p-2 rounded-xl border border-stoneborder text-stone-400 hover:text-red-400 hover:border-red-500/50 transition">
                       <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>` : ''}
@@ -1037,13 +1108,14 @@
                 </h2>
                 <p class="text-stone-300 text-sm sm:text-base leading-relaxed mb-6">
                   ${isOwnerUnlocked
-                    ? 'Owner Mode active. Upload new comic pages, edit Tamil & English story notes, customize your profile, or share locked read-only links.'
+                    ? 'Owner Mode active. Upload new comic pages, edit Tamil & English story notes, customize your profile, manage/delete issues, or share locked read-only links.'
                     : 'Read-only showcase library. Open any issue to read in Single, Double Spread, or Webtoon Scroll mode with full Tamil & English notes.'}
                 </p>
                 <div class="flex flex-wrap gap-3">
-                  <button type="button" onclick="window.navigate('#/read/yugan-issue-1${isOwnerUnlocked ? '' : '?mode=reader'}')" class="px-5 py-2.5 rounded-xl bg-bronze hover:bg-bronzelight text-stone-950 font-semibold text-sm transition flex items-center gap-2">
-                    <i data-lucide="book-open" class="w-4 h-4"></i> Read Issue #1
-                  </button>
+                  ${comics.length ? `
+                    <button type="button" onclick="window.navigate('#/read/${encodeURIComponent(comics[0].id)}${isOwnerUnlocked ? '' : '?mode=reader'}')" class="px-5 py-2.5 rounded-xl bg-bronze hover:bg-bronzelight text-stone-950 font-semibold text-sm transition flex items-center gap-2">
+                      <i data-lucide="book-open" class="w-4 h-4"></i> Read Now
+                    </button>` : ''}
                   ${isOwnerUnlocked ? `
                     <button type="button" onclick="window.navigate('#/upload')" class="px-5 py-2.5 rounded-xl border border-bronze/50 bg-indigoancient/30 hover:bg-indigoancient/50 text-stone-100 font-medium text-sm transition flex items-center gap-2">
                       <i data-lucide="plus-circle" class="w-4 h-4 text-bronzelight"></i> Upload Comic
@@ -1064,7 +1136,13 @@
               </h3>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">${cards}</div>
+            ${comics.length
+              ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">${cards}</div>`
+              : `<div class="stone-card rounded-2xl p-10 text-center">
+                   <p class="text-stone-400 text-sm mb-4">No comic issues in your library right now.</p>
+                   ${isOwnerUnlocked ? `<button type="button" onclick="window.restoreShowcaseComic()" class="px-4 py-2 rounded-xl bg-bronze text-stone-950 text-sm font-semibold hover:bg-bronzelight transition">Restore Showcase Issue #1</button>` : ''}
+                 </div>`
+            }
           </section>
         `;
         refreshIcons();
@@ -1072,13 +1150,23 @@
 
       window.copyShare = (url) => copyToClipboard(url);
 
-      window.deleteComic = async function (id) {
-        const ok = await showConfirm('Delete Comic Issue?', 'This removes the selected issue permanently from your local library.');
+      window.deleteComic = async function (id, fromSettings = false) {
+        if (!isOwnerUnlocked) { window.openOwnerLogin(); return; }
+        const target = comics.find(c => c.id === id);
+        const title = target ? `"${target.title}"` : 'this issue';
+        const ok = await showConfirm('Delete Issue?', `Permanently remove ${title} from your ${appSettings.appName || 'ShadowVerse'} library?`);
         if (!ok) return;
         comics = comics.filter(c => c.id !== id);
         saveComicsToStorage();
-        showToast('Comic deleted.', 'info');
-        renderLibraryView();
+        showToast('Comic issue deleted.', 'info');
+        if (fromSettings) {
+          renderManageIssuesList();
+        }
+        if (window.location.hash.startsWith('#/read/')) {
+          window.navigate('#/');
+        } else {
+          renderLibraryView();
+        }
       };
 
       // --- Upload View (Owner Mode Only) ---
@@ -1228,7 +1316,7 @@
           title,
           subtitle: (document.getElementById('up-subtitle')?.value || '').trim(),
           description: (document.getElementById('up-desc')?.value || '').trim(),
-          author: appSettings.creatorName || 'Yugan Studio',
+          author: appSettings.creatorName || 'ShadowVerse Studio',
           createdAt: Date.now(),
           isShowcase: false,
           pages: [...uploadDraft.pages]
@@ -1245,7 +1333,7 @@
         const main = document.getElementById('app-main');
         const comic = comics.find(c => c.id === comicId) || comics[0];
         if (!comic) {
-          renderLibraryView();
+          window.navigate('#/');
           return;
         }
         const total = comic.pages.length;
@@ -1310,6 +1398,12 @@
                   <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
                   <span class="hidden sm:inline">Share</span>
                 </button>
+
+                ${isOwnerUnlocked ? `
+                  <button type="button" onclick="window.deleteComic('${escapeHtml(comic.id)}')" title="Delete Issue" class="p-1.5 rounded-xl border border-red-900/60 bg-red-950/30 text-red-300 hover:bg-red-800 hover:text-white transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                ` : ''}
               </div>
             </div>
 
