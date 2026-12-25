@@ -12,10 +12,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Mammoth.js for .docx Story Book text extraction -->
-  <script src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"></script>
-  <!-- Supabase cloud database and storage -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
     tailwind.config = {
@@ -76,7 +72,7 @@
     ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
     .comic-page-shadow {
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(200, 145, 70, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(194, 136, 64, 0.22);
     }
     .stone-card {
       background: linear-gradient(180deg, #1b1e26 0%, #14161c 100%);
@@ -85,20 +81,6 @@
     .stone-card:hover {
       border-color: var(--accent);
     }
-
-    /* Story Book Reader Themes */
-    .story-theme-dark {
-      background-color: #0f1115;
-      color: #e7e5e4;
-    }
-    .story-theme-sepia {
-      background-color: #f4ecd8;
-      color: #2c241b;
-    }
-    .story-theme-sepia .story-card-surface {
-      background-color: #ebe0c6;
-      border-color: #d6c5a3;
-    }
   </style>
 </head>
 <body data-theme="bronze" class="min-h-screen flex flex-col antialiased selection:bg-bronze/30 selection:text-white">
@@ -106,33 +88,41 @@
   <!-- Toast Notifications -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Custom Confirm Modal -->
+  <!-- Custom Confirm Modal (No alert/confirm) -->
   <div id="confirm-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="stone-card rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stoneborder">
       <h3 class="font-display text-xl text-bronzelight font-bold mb-2" id="confirm-title">Confirm Action</h3>
       <p class="text-stone-300 text-sm mb-6" id="confirm-message">Are you sure?</p>
       <div class="flex justify-end gap-3">
-        <button type="button" id="confirm-cancel" class="px-4 py-2 rounded-xl border border-stoneborder text-stone-300 hover:bg-stone-800 text-sm font-medium transition">Cancel</button>
-        <button type="button" id="confirm-ok" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-white text-sm font-semibold transition">Confirm</button>
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl border border-stoneborder text-stone-300 hover:bg-stone-800 text-sm font-medium transition">Cancel</button>
+        <button id="confirm-ok" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-white text-sm font-semibold transition">Confirm</button>
       </div>
     </div>
   </div>
 
-  <!-- Owner email verification modal -->
+  <!-- Owner PIN Login / Setup Modal -->
   <div id="owner-login-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="stone-card rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-bronze/40">
       <div class="flex items-center gap-3 mb-4">
-        <div class="w-10 h-10 rounded-xl bg-bronze/15 border border-bronze/40 flex items-center justify-center shrink-0"><i data-lucide="mail" class="w-5 h-5 text-bronzelight"></i></div>
-        <div><h3 id="owner-modal-title" class="font-display text-lg font-bold text-stone-100">Owner Access</h3><p id="owner-modal-sub" class="text-xs text-stone-400">Sign in with your owner email.</p></div>
+        <div class="w-10 h-10 rounded-xl bg-bronze/15 border border-bronze/40 flex items-center justify-center shrink-0">
+          <i data-lucide="lock-keyhole" class="w-5 h-5 text-bronzelight"></i>
+        </div>
+        <div>
+          <h3 id="owner-modal-title" class="font-display text-lg font-bold text-stone-100 leading-tight">Owner Access</h3>
+          <p id="owner-modal-sub" class="text-xs text-stone-400">Enter your 4–6 digit PIN to unlock editing</p>
+        </div>
       </div>
       <div class="space-y-4">
-        <div><label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-1.5">Owner Email</label>
-          <input id="owner-email-input" type="email" autocomplete="email" value="sandev400@gmail.com" placeholder="you@example.com" onkeydown="if(event.key==='Enter') window.submitOwnerLogin()" class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm" />
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-1.5">Owner PIN</label>
+          <input id="owner-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+            class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-base tracking-[0.35em] text-center" />
           <p id="owner-pin-error" class="hidden text-xs text-red-400 mt-1.5"></p>
         </div>
-        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="window.closeOwnerLogin()" class="px-4 py-2 rounded-xl border border-stoneborder text-stone-300 text-sm">Cancel</button>
-          <button type="button" id="owner-login-submit" onclick="window.submitOwnerLogin()" class="px-5 py-2 rounded-xl bg-bronze hover:bg-bronzelight text-stone-950 font-bold text-sm">Send Sign-in Link</button></div>
-        <p class="text-[11px] text-stone-500">A secure sign-in link will be sent to the owner email. Editing is available only to the verified owner.</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="window.closeOwnerLogin()" class="px-4 py-2 rounded-xl border border-stoneborder text-stone-300 hover:bg-stone-800 text-sm font-medium transition">Cancel</button>
+          <button type="button" id="owner-login-submit" onclick="window.submitOwnerPin()" class="px-5 py-2 rounded-xl bg-bronze hover:bg-bronzelight text-stone-950 font-bold text-sm transition">Unlock</button>
+        </div>
       </div>
     </div>
   </div>
@@ -140,6 +130,7 @@
   <!-- Settings & Profile Modal (Owner Mode Only) -->
   <div id="settings-modal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
     <div class="stone-card rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto border border-stoneborder">
+      <!-- Header -->
       <div class="px-6 py-4 border-b border-stoneborder flex items-center justify-between bg-[#161311]">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-bronze/15 border border-bronze/40 flex items-center justify-center">
@@ -147,7 +138,7 @@
           </div>
           <div>
             <h2 class="font-display text-lg font-bold text-stone-100 leading-tight">Settings &amp; Profile</h2>
-            <p class="text-xs text-stone-400">Customize avatar, creator name, branding, issues and reader defaults</p>
+            <p class="text-xs text-stone-400">Customize avatar, creator name, app branding, reader defaults &amp; PIN</p>
           </div>
         </div>
         <button type="button" onclick="window.closeSettings()" class="p-2 rounded-xl text-stone-400 hover:text-white hover:bg-stone-800 transition">
@@ -159,8 +150,7 @@
       <div class="px-6 pt-3 border-b border-stoneborder flex gap-2 bg-[#141210] overflow-x-auto">
         <button type="button" id="tab-btn-profile" onclick="window.switchSettingsTab('profile')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-bronze text-bronzelight transition whitespace-nowrap">Profile &amp; Branding</button>
         <button type="button" id="tab-btn-reader" onclick="window.switchSettingsTab('reader')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition whitespace-nowrap">Reader &amp; Theme</button>
-        <button type="button" id="tab-btn-issues" onclick="window.switchSettingsTab('issues')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition whitespace-nowrap">Manage Issues</button>
-        <button type="button" id="tab-btn-security" onclick="window.switchSettingsTab('security')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition whitespace-nowrap">Security</button>
+        <button type="button" id="tab-btn-security" onclick="window.switchSettingsTab('security')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition whitespace-nowrap">Security (PIN)</button>
         <button type="button" id="tab-btn-data" onclick="window.switchSettingsTab('data')" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition whitespace-nowrap">Data</button>
       </div>
 
@@ -191,12 +181,12 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-1.5">Creator Name</label>
-              <input id="set-creator-name" type="text" placeholder="e.g., ShadowVerse Studio"
+              <input id="set-creator-name" type="text" placeholder="e.g., Yugan Studio"
                 class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Studio Bio / Tagline</label>
-              <input id="set-bio" type="text" placeholder="Ancient Tamil Superhero Comic Universe"
+              <input id="set-bio" type="text" placeholder="Ancient Tamil Comic Creator"
                 class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm font-tamil" />
             </div>
           </div>
@@ -226,8 +216,8 @@
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-2">Theme Accent Color</label>
             <div class="grid grid-cols-3 gap-3">
-              <button type="button" onclick="window.selectThemeDraft('bronze')" data-theme-btn="bronze" class="p-3 rounded-xl border border-stoneborder bg-[#141210] text-center hover:border-[#c89146] transition">
-                <div class="w-6 h-6 rounded-full bg-[#c89146] mx-auto mb-1.5 shadow"></div>
+              <button type="button" onclick="window.selectThemeDraft('bronze')" data-theme-btn="bronze" class="p-3 rounded-xl border border-stoneborder bg-[#141210] text-center hover:border-[#c28840] transition">
+                <div class="w-6 h-6 rounded-full bg-[#c28840] mx-auto mb-1.5 shadow"></div>
                 <span class="text-xs font-medium text-stone-200 block">Bronze &amp; Indigo</span>
               </button>
               <button type="button" onclick="window.selectThemeDraft('ember')" data-theme-btn="ember" class="p-3 rounded-xl border border-stoneborder bg-[#141210] text-center hover:border-[#ea580c] transition">
@@ -243,7 +233,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Default Comic Reading Mode</label>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Default Reading Mode</label>
               <select id="set-default-mode" class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm">
                 <option value="single">Single Page</option>
                 <option value="double">Double Spread</option>
@@ -255,54 +245,52 @@
               <select id="set-default-zoom" class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm">
                 <option value="fit-height">Fit Height</option>
                 <option value="fit-width">Fit Width</option>
-                <option value="actual">100% Original</option>
+                <option value="actual">100% Actual Size</option>
               </select>
             </div>
           </div>
 
-          <label class="flex items-center justify-between p-4 rounded-2xl bg-[#141210] border border-stoneborder cursor-pointer">
+          <label class="flex items-center gap-3 p-3.5 rounded-xl bg-[#141210] border border-stoneborder cursor-pointer">
+            <input id="set-default-notes" type="checkbox" class="w-4 h-4 accent-[#c28840] rounded" />
             <div>
-              <span class="text-sm font-semibold text-stone-100 block">Open Story Notes by Default</span>
-              <span class="text-xs text-stone-400">Automatically open the English/Tamil notes drawer when reading comics</span>
+              <span class="text-sm font-medium text-stone-200 block">Open Story Notes drawer by default</span>
+              <span class="text-xs text-stone-400">Automatically shows English &amp; Tamil notes when reading an issue.</span>
             </div>
-            <input id="set-default-notes" type="checkbox" class="w-5 h-5 accent-[#c89146] rounded cursor-pointer" />
           </label>
         </div>
 
-        <!-- Tab 3: Manage Issues (Owner Only) -->
-        <div id="tab-panel-issues" class="hidden space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#141210] border border-stoneborder">
-            <div>
-              <h4 class="text-sm font-semibold text-stone-100 flex items-center gap-2">
-                <i data-lucide="layers" class="w-4 h-4 text-bronzelight"></i>
-                Manage &amp; Delete Issues &amp; Story Books
-              </h4>
-              <p class="text-xs text-stone-400 mt-0.5">Delete individual comic issues or story books, or restore the default showcase comic.</p>
-            </div>
-            <button type="button" onclick="window.restoreShowcaseComic()" class="px-3.5 py-2 rounded-xl bg-bronze/20 border border-bronze/50 text-bronzelight hover:bg-bronze/30 text-xs font-semibold transition shrink-0 flex items-center gap-1.5">
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-              Restore Showcase
-            </button>
-          </div>
-          <div id="manage-issues-list" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
-        </div>
-
-        <!-- Tab 4: Security -->
+        <!-- Tab 3: Security (Change PIN) -->
         <div id="tab-panel-security" class="hidden space-y-5">
           <div class="p-4 rounded-2xl bg-[#141210] border border-stoneborder">
-            <h4 class="text-sm font-semibold text-stone-100 flex items-center gap-2 mb-2"><i data-lucide="shield-check" class="w-4 h-4 text-bronzelight"></i>Secure owner access</h4>
-            <p class="text-xs text-stone-400">Owner editing is protected by Supabase email verification and database access policies. Shared reader links remain read-only.</p>
-            <p class="text-xs text-stone-300 mt-3">Owner account: <strong class="text-bronzelight">sandev400@gmail.com</strong></p>
+            <h4 class="text-sm font-semibold text-stone-100 flex items-center gap-2 mb-1">
+              <i data-lucide="shield-check" class="w-4 h-4 text-bronzelight"></i>
+              Owner-Only Lock Protection
+            </h4>
+            <p class="text-xs text-stone-400">Share links include <code class="text-bronzelight">?mode=reader</code> so anyone opening them stays in Read-Only Reader Mode. Only your private PIN unlocks editing.</p>
           </div>
-          <button type="button" onclick="window.lockReaderMode()" class="px-4 py-2 rounded-xl border border-stoneborder text-stone-300 hover:text-white text-xs font-semibold">Sign out of Owner Mode</button>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-1.5">New Owner PIN (4–6 digits)</label>
+              <input id="set-new-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+                class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm tracking-widest" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Confirm New PIN</label>
+              <input id="set-confirm-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+                class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm tracking-widest" />
+            </div>
+            <button type="button" onclick="window.updateOwnerPin()" class="px-4 py-2 rounded-xl bg-bronze/20 border border-bronze/50 text-bronzelight hover:bg-bronze/30 text-xs font-semibold transition">
+              Update Owner PIN
+            </button>
+          </div>
         </div>
 
-        <!-- Tab 5: Data -->
+        <!-- Tab 4: Data -->
         <div id="tab-panel-data" class="hidden space-y-5">
           <div class="p-4 rounded-2xl bg-[#141210] border border-stoneborder flex items-center justify-between">
             <div>
-              <h4 class="text-sm font-semibold text-stone-100">Saved Items in Library</h4>
-              <p class="text-xs text-stone-400 mt-0.5">Includes Comic Issues and Story Books</p>
+              <h4 class="text-sm font-semibold text-stone-100">Saved Comics in Library</h4>
+              <p class="text-xs text-stone-400 mt-0.5">Includes Issue #1 showcase and your uploaded comics</p>
             </div>
             <span id="set-comics-count" class="font-display text-2xl font-bold text-bronzelight">1</span>
           </div>
@@ -310,7 +298,7 @@
           <div class="p-4 rounded-2xl bg-red-950/20 border border-red-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h4 class="text-sm font-semibold text-red-300">Reset Settings to Defaults</h4>
-              <p class="text-xs text-stone-400 mt-0.5">Restores App Name, avatar, creator name, theme, and reader defaults. Uploaded comics &amp; books are kept safe.</p>
+              <p class="text-xs text-stone-400 mt-0.5">Restores App Name, avatar, creator name, theme, and reader defaults. Uploaded comics are kept safe.</p>
             </div>
             <button type="button" onclick="window.resetAllSettings()" class="px-4 py-2 rounded-xl bg-red-800/80 hover:bg-red-700 text-white text-xs font-semibold transition shrink-0">
               Reset Defaults
@@ -319,6 +307,7 @@
         </div>
       </div>
 
+      <!-- Footer -->
       <div class="px-6 py-4 border-t border-stoneborder bg-[#161311] flex justify-end gap-3">
         <button type="button" onclick="window.closeSettings()" class="px-4 py-2 rounded-xl border border-stoneborder text-stone-300 hover:bg-stone-800 text-sm font-medium transition">Cancel</button>
         <button type="button" onclick="window.saveSettings()" class="px-6 py-2 rounded-xl bg-bronze hover:bg-bronzelight text-stone-950 font-bold text-sm transition flex items-center gap-2">
@@ -345,11 +334,13 @@
       </a>
 
       <nav class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Mode Badge -->
         <span id="mode-badge" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-stoneborder bg-[#1c1917] text-stone-400">
           <i data-lucide="lock" class="w-3 h-3"></i>
           Reader Mode
         </span>
 
+        <!-- Library -->
         <button type="button" onclick="window.navigate('#/')" class="px-3 py-2 rounded-xl text-sm font-medium text-stone-200 hover:text-white hover:bg-stone-800/80 transition flex items-center gap-1.5">
           <i data-lucide="library" class="w-4 h-4"></i>
           <span class="hidden md:inline">Library</span>
@@ -358,7 +349,7 @@
         <!-- Owner-Only Upload -->
         <button type="button" onclick="window.navigate('#/upload')" id="nav-upload" class="hidden px-3.5 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-bronze to-bronzelight text-stone-950 hover:brightness-110 transition flex items-center gap-1.5">
           <i data-lucide="upload" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Upload</span>
+          <span class="hidden sm:inline">Upload Comic</span>
         </button>
 
         <!-- Owner-Only Lock Button -->
@@ -367,7 +358,7 @@
           <span class="hidden xl:inline">Lock</span>
         </button>
 
-        <!-- Owner Login Trigger (hidden when ?mode=reader locks the URL) -->
+        <!-- Owner Login Trigger (shown in Reader Mode) -->
         <button type="button" onclick="window.openOwnerLogin()" id="nav-owner-login" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stoneborder bg-[#1c1917] text-stone-300 hover:border-bronze/60 hover:text-bronzelight text-xs font-medium transition" title="Owner Login">
           <i data-lucide="lock-keyhole" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Owner</span>
@@ -378,7 +369,7 @@
           <div id="header-avatar" class="w-7 h-7 rounded-full overflow-hidden border border-bronze/50 bg-indigoancient/50 flex items-center justify-center shrink-0">
             <i data-lucide="user" class="w-4 h-4 text-bronzelight"></i>
           </div>
-          <span id="header-creator-name" class="hidden sm:inline text-xs font-medium text-stone-200 max-w-[110px] truncate">ShadowVerse Studio</span>
+          <span id="header-creator-name" class="hidden sm:inline text-xs font-medium text-stone-200 max-w-[110px] truncate">Yugan Studio</span>
           <i data-lucide="settings" class="w-3.5 h-3.5 text-stone-400"></i>
         </button>
       </nav>
@@ -393,9 +384,10 @@
       'use strict';
 
       const STORAGE_KEYS = {
-        settings: 'shadowverse_settings_v4',
-        comics: 'shadowverse_library_v4',
-        sessionUnlocked: 'shadowverse_unlocked_v4'
+        settings: 'yugan_comics_settings_v2',
+        comics: 'yugan_comics_library_v2',
+        pinHash: 'yugan_comics_owner_pin_v2',
+        sessionUnlocked: 'yugan_comics_unlocked_v2'
       };
 
       const DEFAULT_SETTINGS = {
@@ -410,7 +402,7 @@
         defaultNotesOpen: false
       };
 
-      // --- Safe Storage Wrappers ---
+      // --- Safe Storage Helpers ---
       function safeGet(storage, key, fallback) {
         try {
           const val = storage.getItem(key);
@@ -431,15 +423,10 @@
         try { storage.removeItem(key); } catch (e) {}
       }
 
-      // --- Check URL Read-Only Lock (?mode=reader) ---
-      function isReaderModeLockedByUrl() {
-        return window.location.search.includes('mode=reader') || window.location.hash.includes('mode=reader');
-      }
-
       // --- Simple Deterministic PIN Hash ---
       function simpleHash(str) {
         let h = 2166136261;
-        const input = 'shadowverse-salt:' + String(str);
+        const input = 'yugan-stone-salt:' + String(str);
         for (let i = 0; i < input.length; i++) {
           h ^= input.charCodeAt(i);
           h = Math.imul(h, 16777619);
@@ -493,20 +480,17 @@
           ${emblemSvg}
           <line x1="250" y1="${showEmblems ? 495 : 350}" x2="550" y2="${showEmblems ? 495 : 350}" stroke="${accent}" stroke-opacity="0.5" stroke-width="2"/>
           ${lineEls}
-          <text x="400" y="1032" text-anchor="middle" fill="#a8a29e" font-family="Cinzel, serif" font-size="14" letter-spacing="3">SHADOWVERSE • KAZHUGU-PULI</text>
+          <text x="400" y="1032" text-anchor="middle" fill="#a8a29e" font-family="Cinzel, serif" font-size="14" letter-spacing="3">YUGAN • KAZHUGU-PULI</text>
         </svg>`;
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       }
 
       const SHOWCASE_COMIC = {
         id: 'yugan-issue-1',
-        type: 'comic',
-        series: 'Yugan: Kazhugu-Puli',
-        issueNumber: '1',
         title: 'Yugan: Kazhugu-Puli (Issue #1)',
         subtitle: 'யுகன்: கழுகு-புலி — காவிரி பள்ளத்தாக்கின் காவலன்',
         description: 'Quiet stone-sculptor Yugan discovers the ancient twin gauntlets of Eagle (Water) and Tiger (Fire) beneath the Kaveri valley. Across five acts, he must master both elements and stop warlord Bhasma from draining the sacred river.',
-        author: 'ShadowVerse Studio',
+        author: 'Yugan Studio',
         createdAt: Date.now() - 86400000,
         isShowcase: true,
         pages: [
@@ -517,7 +501,7 @@
               'Beneath the Kaveri granite quarry,',
               'Yugan awakens the twin gauntlets:',
               'Kazhugu (Water) & Puli (Fire).'
-            ], '#c89146', 'ACT I', true),
+            ], '#c28840', 'ACT I', true),
             noteEn: 'Act I: Tremors split the quarry floor along the Kaveri valley. Yugan falls into the buried sanctuary and binds the twin ancient gauntlets—covering his face with an indigo cloth mask to protect his village.',
             noteTa: 'பாகம் 1: காவிரிப் பள்ளத்தாக்கில் ஏற்பட்ட நிலநடுக்கத்தால் திறந்த பாதாள மண்டபத்தில், சிற்பியான யுகன் கழுகு (நீர்) மற்றும் புலி (நெருப்பு) கையுறைகளைக் கண்டெடுத்து அணிகிறான்.'
           },
@@ -550,7 +534,7 @@
               'No cape, no modern gear—only discipline.',
               'Under monsoon rain, Yugan climbs solo',
               'to shatter the monolith draining Kaveri.'
-            ], '#e4b168', 'ACT IV', false),
+            ], '#dfa75e', 'ACT IV', false),
             noteEn: 'Act IV: Villagers rally beneath the storm. Yugan climbs the wet granite tiers solo, deflecting arrows with a water dome and breaking the iron winch chains with tiger-fire.',
             noteTa: 'பாகம் 4: பெருமழைக்கு நடுவே மக்கள் துணையுடன் மலைக்கோட்டையில் ஏறும் யுகன், வறட்சியை உருவாக்கும் கரும்பாறையை இரு கையுறைகளாலும் பிளக்கிறான்.'
           },
@@ -573,29 +557,9 @@
       let settingsDraft = { ...DEFAULT_SETTINGS };
       let comics = [];
       let isOwnerUnlocked = false;
-      let supabaseClient = null;
-      const SUPABASE_URL = 'https://whqpouykhxjxayegobub.supabase.co';
-      const SUPABASE_ANON_KEY = 'sb_publishable_erNABbTncno3MSViQNEQRA_Ml8SKNL4';
-      const OWNER_EMAIL = 'sandev400@gmail.com';
-      let cloudSyncRunning = false;
-      let cloudSyncPending = false;
-      let uploadTab = 'comic'; // 'comic' | 'story'
-      let uploadDraft = {
-        series: '',
-        issueNumber: '',
-        title: '',
-        subtitle: '',
-        description: '',
-        pages: []
-      };
-      let storyDraft = {
-        title: '',
-        author: '',
-        description: '',
-        content: ''
-      };
+      let ownerPinHash = '';
+      let uploadDraft = { title: '', subtitle: '', description: '', pages: [] };
       let readerState = { comicId: null, pageIndex: 0, mode: 'single', zoom: 'fit-height', notesOpen: false };
-      let storyReaderState = { fontSize: 18, theme: 'dark', progress: 0 };
 
       // --- Load State Safely ---
       function loadSettings() {
@@ -620,8 +584,9 @@
           const raw = safeGet(localStorage, STORAGE_KEYS.comics, '');
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              comics = parsed;
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              const hasShowcase = parsed.some(c => c.id === SHOWCASE_COMIC.id);
+              comics = hasShowcase ? parsed : [...parsed, SHOWCASE_COMIC];
               return;
             }
           }
@@ -630,113 +595,25 @@
       }
 
       function saveComicsToStorage() {
-        const ok = safeSet(localStorage, STORAGE_KEYS.comics, JSON.stringify(comics));
-        if (!ok) showToast('Browser storage is full. Cloud sync will still be attempted.', 'error');
-        if (ok && isOwnerUnlocked && supabaseClient) syncComicsToCloud();
-        return ok;
+        safeSet(localStorage, STORAGE_KEYS.comics, JSON.stringify(comics));
       }
 
       function loadOwnerState() {
-        isOwnerUnlocked = false;
-        if (isReaderModeLockedByUrl()) safeRemove(sessionStorage, STORAGE_KEYS.sessionUnlocked);
+        ownerPinHash = safeGet(localStorage, STORAGE_KEYS.pinHash, '');
+        const isReaderUrl = window.location.hash.includes('mode=reader') || window.location.search.includes('mode=reader');
+        if (isReaderUrl) {
+          isOwnerUnlocked = false;
+          safeRemove(sessionStorage, STORAGE_KEYS.sessionUnlocked);
+        } else {
+          isOwnerUnlocked = safeGet(sessionStorage, STORAGE_KEYS.sessionUnlocked, '') === '1';
+        }
         updateOwnerUI();
       }
 
-      async function uploadComicAssets(comic) {
-        const copy = JSON.parse(JSON.stringify(comic));
-        if (!Array.isArray(copy.pages)) return copy;
-        for (let i = 0; i < copy.pages.length; i++) {
-          const page = copy.pages[i];
-          if (!page || typeof page.dataUrl !== 'string' || !page.dataUrl.startsWith('data:')) continue;
-          const blob = await (await fetch(page.dataUrl)).blob();
-          const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-          const path = `${String(copy.id).replace(/[^a-zA-Z0-9_-]/g, '_')}/page-${i + 1}.${ext}`;
-          const { error: uploadError } = await supabaseClient.storage.from('comic-pages').upload(path, blob, { upsert: true, contentType: blob.type || 'image/jpeg' });
-          if (uploadError) throw uploadError;
-          const { data } = supabaseClient.storage.from('comic-pages').getPublicUrl(path);
-          page.dataUrl = data.publicUrl;
-        }
-        return copy;
-      }
-
-      async function syncComicsToCloud() {
-        if (!supabaseClient || !isOwnerUnlocked) return;
-        if (cloudSyncRunning) { cloudSyncPending = true; return; }
-        cloudSyncRunning = true;
-        try {
-          const cloudReady = [];
-          for (const comic of comics) cloudReady.push(await uploadComicAssets(comic));
-          const rows = cloudReady.map(item => ({ id: item.id, data: item, updated_at: new Date().toISOString() }));
-          if (rows.length) {
-            const { error } = await supabaseClient.from('comics').upsert(rows, { onConflict: 'id' });
-            if (error) throw error;
-          }
-          comics = cloudReady;
-          safeSet(localStorage, STORAGE_KEYS.comics, JSON.stringify(comics));
-        } catch (e) {
-          console.error('Cloud sync failed:', e);
-          showToast('Cloud sync failed: ' + (e.message || 'Please try again.'), 'error');
-        } finally {
-          cloudSyncRunning = false;
-          if (cloudSyncPending) { cloudSyncPending = false; setTimeout(() => syncComicsToCloud(), 0); }
-        }
-      }
-
-      async function loadCloudComics(isOwner = false) {
-        if (!supabaseClient) return;
-        const { data, error } = await supabaseClient.from('comics').select('id,data').order('created_at', { ascending: true });
-        if (error) throw error;
-        const cloudItems = (data || []).map(row => row.data).filter(Boolean);
-        if (isOwner) {
-          const cloudIds = new Set(cloudItems.map(item => item.id));
-          const localOnly = comics.filter(item => item && item.id && !cloudIds.has(item.id));
-          comics = [...cloudItems, ...localOnly];
-          safeSet(localStorage, STORAGE_KEYS.comics, JSON.stringify(comics));
-          if (localOnly.length || !cloudItems.length) await syncComicsToCloud();
-        } else if (cloudItems.length) {
-          comics = cloudItems;
-          safeSet(localStorage, STORAGE_KEYS.comics, JSON.stringify(comics));
-        }
-        handleRoute();
-      }
-
-      async function initializeCloud() {
-        try {
-          if (!window.supabase || !window.supabase.createClient) throw new Error('Supabase library did not load.');
-          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-          const { data: { session } } = await supabaseClient.auth.getSession();
-          if (session && session.user && (session.user.email || '').toLowerCase() === OWNER_EMAIL) {
-            isOwnerUnlocked = !isReaderModeLockedByUrl();
-            updateOwnerUI();
-            await loadCloudComics(true);
-          } else {
-            isOwnerUnlocked = false; updateOwnerUI();
-            await loadCloudComics(false);
-          }
-          supabaseClient.auth.onAuthStateChange((event, sessionNow) => {
-            const isOwner = !!(sessionNow && sessionNow.user && (sessionNow.user.email || '').toLowerCase() === OWNER_EMAIL);
-            isOwnerUnlocked = isOwner && !isReaderModeLockedByUrl();
-            updateOwnerUI();
-            if (isOwnerUnlocked) {
-              window.closeOwnerLogin();
-              setTimeout(async () => {
-                try { await loadCloudComics(true); showToast('Owner signed in. Cloud library synced.', 'success'); }
-                catch (e) { showToast('Could not load cloud library: ' + e.message, 'error'); }
-              }, 0);
-            } else if (event === 'SIGNED_OUT') { handleRoute(); }
-          });
-        } catch (e) {
-          console.error('Supabase initialization:', e);
-          showToast('Cloud connection issue: ' + e.message, 'error');
-        }
-      }
-
       function refreshIcons() {
-        try {
-          if (window.lucide && typeof window.lucide.createIcons === 'function') {
-            window.lucide.createIcons();
-          }
-        } catch (e) {}
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
       }
 
       function applySettingsToUI() {
@@ -760,20 +637,19 @@
       }
 
       function updateOwnerUI() {
-        const lockedByUrl = isReaderModeLockedByUrl();
         const uploadBtn = document.getElementById('nav-upload');
         const settingsBtn = document.getElementById('nav-settings-btn');
         const lockBtn = document.getElementById('nav-lock-btn');
         const loginBtn = document.getElementById('nav-owner-login');
         const badge = document.getElementById('mode-badge');
 
-        if (uploadBtn) uploadBtn.classList.toggle('hidden', !isOwnerUnlocked || lockedByUrl);
-        if (settingsBtn) settingsBtn.classList.toggle('hidden', !isOwnerUnlocked || lockedByUrl);
-        if (lockBtn) lockBtn.classList.toggle('hidden', !isOwnerUnlocked || lockedByUrl);
-        if (loginBtn) loginBtn.classList.toggle('hidden', isOwnerUnlocked || lockedByUrl);
+        if (uploadBtn) uploadBtn.classList.toggle('hidden', !isOwnerUnlocked);
+        if (settingsBtn) settingsBtn.classList.toggle('hidden', !isOwnerUnlocked);
+        if (lockBtn) lockBtn.classList.toggle('hidden', !isOwnerUnlocked);
+        if (loginBtn) loginBtn.classList.toggle('hidden', isOwnerUnlocked);
 
         if (badge) {
-          if (isOwnerUnlocked && !lockedByUrl) {
+          if (isOwnerUnlocked) {
             badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-emerald-500/40 bg-emerald-950/40 text-emerald-300';
             badge.innerHTML = `<i data-lucide="shield-check" class="w-3 h-3"></i> Owner Mode`;
           } else {
@@ -801,7 +677,7 @@
           el.style.opacity = '0';
           el.style.transform = 'translateY(8px)';
           setTimeout(() => el.remove(), 300);
-        }, 3200);
+        }, 3000);
       }
 
       function showConfirm(title, message) {
@@ -821,9 +697,9 @@
         });
       }
 
-      function getShareLink(itemId) {
+      function getShareLink(comicId) {
         const base = window.location.href.split('#')[0].split('?')[0];
-        return `${base}?mode=reader#/read/${encodeURIComponent(itemId)}`;
+        return `${base}#/read/${encodeURIComponent(comicId)}?mode=reader`;
       }
 
       function copyToClipboard(text) {
@@ -842,7 +718,7 @@
         document.body.removeChild(ta);
       }
 
-      function compressImage(file, maxW = 900, quality = 0.72) {
+      function compressImage(file, maxW = 1000, quality = 0.8) {
         return new Promise((resolve) => {
           const reader = new FileReader();
           reader.onload = (e) => {
@@ -850,8 +726,8 @@
             img.onload = () => {
               const scale = img.width > maxW ? maxW / img.width : 1;
               const canvas = document.createElement('canvas');
-              canvas.width = Math.max(1, Math.round(img.width * scale));
-              canvas.height = Math.max(1, Math.round(img.height * scale));
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
               canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
               resolve(canvas.toDataURL('image/jpeg', quality));
             };
@@ -862,49 +738,103 @@
         });
       }
 
-      // --- Supabase Email Owner Controls ---
+      // --- Owner PIN Controls ---
       window.openOwnerLogin = function () {
-        if (isReaderModeLockedByUrl()) return;
         const modal = document.getElementById('owner-login-modal');
-        const input = document.getElementById('owner-email-input');
-        const err = document.getElementById('owner-pin-error');
-        input.value = OWNER_EMAIL; err.classList.add('hidden');
-        modal.classList.remove('hidden'); modal.classList.add('flex');
-        setTimeout(() => input.focus(), 80); refreshIcons();
-      };
-      window.closeOwnerLogin = function () {
-        const modal = document.getElementById('owner-login-modal');
-        modal.classList.add('hidden'); modal.classList.remove('flex');
-      };
-      window.submitOwnerLogin = async function () {
-        const email = (document.getElementById('owner-email-input').value || '').trim().toLowerCase();
-        const err = document.getElementById('owner-pin-error');
+        const title = document.getElementById('owner-modal-title');
+        const sub = document.getElementById('owner-modal-sub');
         const submit = document.getElementById('owner-login-submit');
+        const input = document.getElementById('owner-pin-input');
+        const err = document.getElementById('owner-pin-error');
+
         err.classList.add('hidden');
-        if (email !== OWNER_EMAIL) { err.textContent = 'This email is not authorized for owner access.'; err.classList.remove('hidden'); return; }
-        if (!supabaseClient) { err.textContent = 'Cloud service is not ready. Refresh the page and try again.'; err.classList.remove('hidden'); return; }
-        submit.disabled = true; submit.textContent = 'Sending...';
-        try {
-          const { error } = await supabaseClient.auth.signInWithOtp({ email: OWNER_EMAIL, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
-          if (error) throw error;
-          err.textContent = 'Sign-in link sent. Open the email and click the link on this device.';
-          err.classList.remove('hidden'); err.classList.remove('text-red-400'); err.classList.add('text-emerald-400');
-          showToast('Sign-in link sent to ' + OWNER_EMAIL, 'success');
-        } catch (e) { err.textContent = e.message || 'Could not send sign-in link.'; err.classList.remove('hidden'); }
-        finally { submit.disabled = false; submit.textContent = 'Send Sign-in Link'; }
+        input.value = '';
+        if (!ownerPinHash) {
+          title.textContent = 'Create Owner PIN';
+          sub.textContent = 'Set a 4–6 digit PIN to protect editing & settings';
+          submit.textContent = 'Create & Unlock';
+        } else {
+          title.textContent = 'Owner Access';
+          sub.textContent = 'Enter your 4–6 digit PIN to unlock editing';
+          submit.textContent = 'Unlock';
+        }
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => input.focus(), 80);
+        refreshIcons();
       };
 
-      window.lockReaderMode = async function () {
-        if (supabaseClient) { try { await supabaseClient.auth.signOut(); } catch (e) { console.error(e); } }
-        isOwnerUnlocked = false; safeRemove(sessionStorage, STORAGE_KEYS.sessionUnlocked);
+      window.closeOwnerLogin = function () {
+        const modal = document.getElementById('owner-login-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      window.submitOwnerPin = function () {
+        const pin = (document.getElementById('owner-pin-input').value || '').trim();
+        const err = document.getElementById('owner-pin-error');
+        if (!/^\d{4,6}$/.test(pin)) {
+          err.textContent = 'Please enter a 4 to 6 digit numeric PIN.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const hashed = simpleHash(pin);
+        if (!ownerPinHash) {
+          ownerPinHash = hashed;
+          safeSet(localStorage, STORAGE_KEYS.pinHash, hashed);
+          isOwnerUnlocked = true;
+          safeSet(sessionStorage, STORAGE_KEYS.sessionUnlocked, '1');
+          window.closeOwnerLogin();
+          updateOwnerUI();
+          handleRoute();
+          showToast('Owner PIN set! You are now in Owner Mode.', 'success');
+        } else if (hashed === ownerPinHash) {
+          isOwnerUnlocked = true;
+          safeSet(sessionStorage, STORAGE_KEYS.sessionUnlocked, '1');
+          window.closeOwnerLogin();
+          updateOwnerUI();
+          handleRoute();
+          showToast('Owner Mode unlocked!', 'success');
+        } else {
+          err.textContent = 'Incorrect PIN. Please try again.';
+          err.classList.remove('hidden');
+        }
+      };
+
+      window.lockReaderMode = function () {
+        isOwnerUnlocked = false;
+        safeRemove(sessionStorage, STORAGE_KEYS.sessionUnlocked);
         updateOwnerUI();
-        if (window.location.hash.startsWith('#/upload')) window.navigate('#/'); else handleRoute();
-        showToast('Signed out. Reader Mode is active.', 'info');
+        if (window.location.hash.startsWith('#/upload')) {
+          window.navigate('#/');
+        } else {
+          handleRoute();
+        }
+        showToast('Locked in Read-Only Reader Mode.', 'info');
+      };
+
+      window.updateOwnerPin = function () {
+        if (!isOwnerUnlocked) return;
+        const p1 = (document.getElementById('set-new-pin').value || '').trim();
+        const p2 = (document.getElementById('set-confirm-pin').value || '').trim();
+        if (!/^\d{4,6}$/.test(p1)) {
+          showToast('New PIN must be 4 to 6 digits.', 'error');
+          return;
+        }
+        if (p1 !== p2) {
+          showToast('PIN entries do not match.', 'error');
+          return;
+        }
+        ownerPinHash = simpleHash(p1);
+        safeSet(localStorage, STORAGE_KEYS.pinHash, ownerPinHash);
+        document.getElementById('set-new-pin').value = '';
+        document.getElementById('set-confirm-pin').value = '';
+        showToast('Owner PIN updated!', 'success');
       };
 
       // --- Settings Modal ---
       window.openSettings = function () {
-        if (!isOwnerUnlocked || isReaderModeLockedByUrl()) { window.openOwnerLogin(); return; }
+        if (!isOwnerUnlocked) { window.openOwnerLogin(); return; }
         settingsDraft = { ...appSettings };
         document.getElementById('set-creator-name').value = settingsDraft.creatorName;
         document.getElementById('set-bio').value = settingsDraft.bio;
@@ -916,7 +846,6 @@
         document.getElementById('set-comics-count').textContent = String(comics.length);
         renderAvatarDraft();
         highlightThemeBtns();
-        renderManageIssuesList();
         window.switchSettingsTab('profile');
         const modal = document.getElementById('settings-modal');
         modal.classList.remove('hidden');
@@ -931,21 +860,17 @@
       };
 
       window.switchSettingsTab = function (tab) {
-        ['profile', 'reader', 'issues', 'security', 'data'].forEach(t => {
-          const panel = document.getElementById(`tab-panel-${t}`);
+        ['profile', 'reader', 'security', 'data'].forEach(t => {
+          document.getElementById(`tab-panel-${t}`).classList.toggle('hidden', t !== tab);
           const btn = document.getElementById(`tab-btn-${t}`);
-          if (panel) panel.classList.toggle('hidden', t !== tab);
-          if (btn) {
-            if (t === tab) {
-              btn.classList.add('border-bronze', 'text-bronzelight');
-              btn.classList.remove('border-transparent', 'text-stone-400');
-            } else {
-              btn.classList.remove('border-bronze', 'text-bronzelight');
-              btn.classList.add('border-transparent', 'text-stone-400');
-            }
+          if (t === tab) {
+            btn.classList.add('border-bronze', 'text-bronzelight');
+            btn.classList.remove('border-transparent', 'text-stone-400');
+          } else {
+            btn.classList.remove('border-bronze', 'text-bronzelight');
+            btn.classList.add('border-transparent', 'text-stone-400');
           }
         });
-        if (tab === 'issues') renderManageIssuesList();
       };
 
       function renderAvatarDraft() {
@@ -1000,62 +925,10 @@
         };
         saveSettingsToStorage();
         window.closeSettings();
-        showToast('Settings saved!', 'success');
-        handleRoute();
-      };
-
-      function renderManageIssuesList() {
-        const listEl = document.getElementById('manage-issues-list');
-        const countEl = document.getElementById('set-comics-count');
-        if (countEl) countEl.textContent = String(comics.length);
-        if (!listEl) return;
-
-        if (!comics.length) {
-          listEl.innerHTML = `
-            <div class="p-6 text-center rounded-2xl bg-[#141210] border border-dashed border-stoneborder">
-              <p class="text-sm text-stone-400">Your library is empty. Click <strong class="text-bronzelight">Restore Showcase</strong> above to bring back Issue #1.</p>
-            </div>`;
-          return;
+        showToast('Settings & profile saved!', 'success');
+        if (!window.location.hash.startsWith('#/read/') && !window.location.hash.startsWith('#/upload')) {
+          renderLibraryView();
         }
-
-        listEl.innerHTML = comics.map(c => {
-          const isStory = c.type === 'story';
-          const cover = !isStory && c.pages && c.pages[0] ? c.pages[0].dataUrl : '';
-          const meta = isStory
-            ? `Story Book • ${Math.max(1, (c.content || '').trim().split(/\s+/).length)} words`
-            : `${(c.pages || []).length} Page(s) • ${c.isShowcase ? 'Showcase' : 'Comic Issue'}`;
-          return `
-            <div class="flex items-center gap-3 p-3 rounded-xl bg-[#141210] border border-stoneborder hover:border-bronze/40 transition">
-              <div class="w-11 h-14 rounded-lg overflow-hidden bg-indigoancient/30 border border-stoneborder shrink-0 flex items-center justify-center">
-                ${isStory
-                  ? `<i data-lucide="book-text" class="w-5 h-5 text-bronzelight"></i>`
-                  : cover ? `<img src="${cover}" alt="${escapeHtml(c.title)}" class="w-full h-full object-cover" />` : ''}
-              </div>
-              <div class="flex-1 min-w-0">
-                <h5 class="text-sm font-semibold text-stone-100 truncate">${escapeHtml(c.title)}</h5>
-                <p class="text-[11px] text-stone-400 mt-0.5">${meta}</p>
-              </div>
-              <button type="button" onclick="window.deleteComic('${escapeHtml(c.id)}', true)" class="px-3 py-1.5 rounded-lg bg-red-950/60 border border-red-800/60 text-red-300 hover:bg-red-800 hover:text-white text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                Delete
-              </button>
-            </div>`;
-        }).join('');
-        refreshIcons();
-      }
-
-      window.restoreShowcaseComic = function () {
-        if (!isOwnerUnlocked) return;
-        const exists = comics.some(c => c.id === SHOWCASE_COMIC.id);
-        if (exists) {
-          showToast('Default Showcase Issue #1 is already in your library.', 'info');
-          return;
-        }
-        comics.push(SHOWCASE_COMIC);
-        saveComicsToStorage();
-        renderManageIssuesList();
-        renderLibraryView();
-        showToast('Restored Yugan: Kazhugu-Puli (Issue #1)!', 'success');
       };
 
       window.resetAllSettings = async function () {
@@ -1079,30 +952,24 @@
         const hash = window.location.hash || '#/';
         const header = document.getElementById('app-header');
 
-        if (isReaderModeLockedByUrl()) {
+        if (hash.includes('mode=reader')) {
           isOwnerUnlocked = false;
           safeRemove(sessionStorage, STORAGE_KEYS.sessionUnlocked);
         }
         updateOwnerUI();
 
         if (hash.startsWith('#/read/')) {
-          const itemId = decodeURIComponent(hash.replace('#/read/', '').split('?')[0]);
-          const item = comics.find(c => c.id === itemId);
+          const comicId = decodeURIComponent(hash.replace('#/read/', '').split('?')[0]);
           header.classList.add('hidden');
-          if (item && item.type === 'story') {
-            storyReaderState.progress = 0;
-            renderStoryReaderView(item);
-          } else {
-            readerState.comicId = itemId;
-            readerState.pageIndex = 0;
-            readerState.mode = appSettings.defaultMode || 'single';
-            readerState.zoom = appSettings.defaultZoom || 'fit-height';
-            readerState.notesOpen = !!appSettings.defaultNotesOpen;
-            renderReaderView(itemId);
-          }
+          readerState.comicId = comicId;
+          readerState.pageIndex = 0;
+          readerState.mode = appSettings.defaultMode || 'single';
+          readerState.zoom = appSettings.defaultZoom || 'fit-height';
+          readerState.notesOpen = !!appSettings.defaultNotesOpen;
+          renderReaderView(comicId);
         } else if (hash.startsWith('#/upload')) {
-          if (!isOwnerUnlocked || isReaderModeLockedByUrl()) {
-            showToast('Unlock Owner Mode to upload.', 'info');
+          if (!isOwnerUnlocked) {
+            showToast('Unlock Owner Mode to upload comics.', 'info');
             window.location.hash = '#/';
             header.classList.remove('hidden');
             renderLibraryView();
@@ -1120,52 +987,38 @@
       // --- Library View ---
       function renderLibraryView() {
         const main = document.getElementById('app-main');
-        const showOwnerActions = isOwnerUnlocked && !isReaderModeLockedByUrl();
-
-        const cards = comics.map(item => {
-          const isStory = item.type === 'story';
-          const cover = !isStory && item.pages && item.pages[0] ? item.pages[0].dataUrl : '';
-          const shareUrl = getShareLink(item.id);
-          const badgeText = isStory
-            ? 'Story Book'
-            : `${(item.pages || []).length} Pages`;
-
+        const cards = comics.map(comic => {
+          const cover = comic.pages && comic.pages[0] ? comic.pages[0].dataUrl : '';
+          const shareUrl = getShareLink(comic.id);
           return `
             <article class="stone-card rounded-2xl overflow-hidden flex flex-col transition duration-300 hover:-translate-y-1 shadow-lg">
-              <div class="relative aspect-[3/4] bg-[#141210] overflow-hidden cursor-pointer group flex items-center justify-center" onclick="window.navigate('#/read/${encodeURIComponent(item.id)}')">
-                ${isStory
-                  ? `<div class="w-full h-full bg-gradient-to-b from-indigoancient/50 via-[#171923] to-[#0f1115] flex flex-col items-center justify-center p-6 text-center">
-                       <div class="w-16 h-16 rounded-2xl bg-bronze/15 border border-bronze/40 flex items-center justify-center mb-4">
-                         <i data-lucide="book-text" class="w-8 h-8 text-bronzelight"></i>
-                       </div>
-                       <p class="text-[11px] font-display tracking-[0.25em] text-bronzelight uppercase">Story Book</p>
-                     </div>`
-                  : cover ? `<img src="${cover}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />` : ''}
+              <div class="relative aspect-[3/4] bg-[#141210] overflow-hidden cursor-pointer group" onclick="window.navigate('#/read/${encodeURIComponent(comic.id)}${isOwnerUnlocked ? '' : '?mode=reader'}')">
+                ${cover ? `<img src="${cover}" alt="${escapeHtml(comic.title)}" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />` : ''}
                 <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent"></div>
                 <div class="absolute top-3 left-3 flex gap-2">
-                  <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/75 border border-bronze/40 text-bronzelight">${badgeText}</span>
-                  ${item.isShowcase ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigoancient/90 border border-waterglow/30 text-sky-200">Showcase</span>` : ''}
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/75 border border-bronze/40 text-bronzelight">${comic.pages.length} Pages</span>
+                  ${comic.isShowcase ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigoancient/90 border border-waterglow/30 text-sky-200">Showcase</span>` : ''}
                 </div>
                 <div class="absolute bottom-3 left-3 right-3">
-                  <h3 class="font-display text-lg font-bold text-white leading-tight line-clamp-2">${escapeHtml(item.title)}</h3>
-                  ${item.subtitle ? `<p class="text-xs font-tamil text-bronzelight mt-1 line-clamp-1">${escapeHtml(item.subtitle)}</p>` : ''}
+                  <h3 class="font-display text-lg font-bold text-white leading-tight line-clamp-2">${escapeHtml(comic.title)}</h3>
+                  ${comic.subtitle ? `<p class="text-xs font-tamil text-bronzelight mt-1 line-clamp-1">${escapeHtml(comic.subtitle)}</p>` : ''}
                   <p class="text-[11px] text-stone-300 mt-1.5 flex items-center gap-1">
                     <i data-lucide="feather" class="w-3 h-3 text-bronzelight"></i>
-                    By ${escapeHtml(item.author || appSettings.creatorName)}
+                    By ${escapeHtml(comic.author || appSettings.creatorName)}
                   </p>
                 </div>
               </div>
               <div class="p-4 flex-1 flex flex-col justify-between gap-4">
-                <p class="text-sm text-stone-400 line-clamp-3 leading-relaxed">${escapeHtml(item.description || (isStory ? (item.content || '').slice(0, 140) : ''))}</p>
+                <p class="text-sm text-stone-400 line-clamp-3 leading-relaxed">${escapeHtml(comic.description || '')}</p>
                 <div class="flex items-center gap-2 pt-2 border-t border-stoneborder/70">
-                  <button type="button" onclick="window.navigate('#/read/${encodeURIComponent(item.id)}')" class="flex-1 py-2 px-3 rounded-xl bg-bronze text-stone-950 font-semibold text-sm hover:bg-bronzelight transition flex items-center justify-center gap-1.5">
+                  <button type="button" onclick="window.navigate('#/read/${encodeURIComponent(comic.id)}${isOwnerUnlocked ? '' : '?mode=reader'}')" class="flex-1 py-2 px-3 rounded-xl bg-bronze text-stone-950 font-semibold text-sm hover:bg-bronzelight transition flex items-center justify-center gap-1.5">
                     <i data-lucide="book-open" class="w-4 h-4"></i> Read
                   </button>
                   <button type="button" onclick="window.copyShare('${escapeHtml(shareUrl)}')" title="Copy Read-Only Share Link" class="p-2 rounded-xl border border-stoneborder text-stone-300 hover:text-bronzelight hover:border-bronze/60 transition">
                     <i data-lucide="link" class="w-4 h-4"></i>
                   </button>
-                  ${showOwnerActions ? `
-                    <button type="button" onclick="window.deleteComic('${escapeHtml(item.id)}')" title="Delete Item" class="p-2 rounded-xl border border-stoneborder text-stone-400 hover:text-red-400 hover:border-red-500/50 transition">
+                  ${isOwnerUnlocked && !comic.isShowcase ? `
+                    <button type="button" onclick="window.deleteComic('${escapeHtml(comic.id)}')" title="Delete Issue" class="p-2 rounded-xl border border-stoneborder text-stone-400 hover:text-red-400 hover:border-red-500/50 transition">
                       <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>` : ''}
                 </div>
@@ -1183,18 +1036,17 @@
                   ${escapeHtml(appSettings.appName)} Library
                 </h2>
                 <p class="text-stone-300 text-sm sm:text-base leading-relaxed mb-6">
-                  ${showOwnerActions
-                    ? 'Owner Mode active. Batch-upload comic issues (multiple images at once), publish DOC/DOCX/TXT story books, edit Tamil & English notes, manage/delete issues, or share locked read-only links.'
-                    : 'Read-only showcase library. Open any comic issue or story book to read in comfort with Dark/Sepia themes and Tamil & English story notes.'}
+                  ${isOwnerUnlocked
+                    ? 'Owner Mode active. Upload new comic pages, edit Tamil & English story notes, customize your profile, or share locked read-only links.'
+                    : 'Read-only showcase library. Open any issue to read in Single, Double Spread, or Webtoon Scroll mode with full Tamil & English notes.'}
                 </p>
                 <div class="flex flex-wrap gap-3">
-                  ${comics.length ? `
-                    <button type="button" onclick="window.navigate('#/read/${encodeURIComponent(comics[0].id)}')" class="px-5 py-2.5 rounded-xl bg-bronze hover:bg-bronzelight text-stone-950 font-semibold text-sm transition flex items-center gap-2">
-                      <i data-lucide="book-open" class="w-4 h-4"></i> Read Now
-                    </button>` : ''}
-                  ${showOwnerActions ? `
+                  <button type="button" onclick="window.navigate('#/read/yugan-issue-1${isOwnerUnlocked ? '' : '?mode=reader'}')" class="px-5 py-2.5 rounded-xl bg-bronze hover:bg-bronzelight text-stone-950 font-semibold text-sm transition flex items-center gap-2">
+                    <i data-lucide="book-open" class="w-4 h-4"></i> Read Issue #1
+                  </button>
+                  ${isOwnerUnlocked ? `
                     <button type="button" onclick="window.navigate('#/upload')" class="px-5 py-2.5 rounded-xl border border-bronze/50 bg-indigoancient/30 hover:bg-indigoancient/50 text-stone-100 font-medium text-sm transition flex items-center gap-2">
-                      <i data-lucide="plus-circle" class="w-4 h-4 text-bronzelight"></i> Upload Comic / Story
+                      <i data-lucide="plus-circle" class="w-4 h-4 text-bronzelight"></i> Upload Comic
                     </button>
                     <button type="button" onclick="window.openSettings()" class="px-4 py-2.5 rounded-xl border border-stoneborder text-stone-300 hover:border-bronze/50 hover:text-white font-medium text-sm transition flex items-center gap-2">
                       <i data-lucide="settings" class="w-4 h-4"></i> Settings
@@ -1207,18 +1059,12 @@
             <div class="flex items-center justify-between mb-6">
               <h3 class="font-display text-xl font-bold text-stone-100 flex items-center gap-2">
                 <i data-lucide="layers" class="w-5 h-5 text-bronze"></i>
-                Library Shelf
+                Comic Shelf
                 <span class="text-xs font-sans font-medium text-stone-400 bg-stone-800/80 px-2.5 py-0.5 rounded-full ml-1">${comics.length}</span>
               </h3>
             </div>
 
-            ${comics.length
-              ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">${cards}</div>`
-              : `<div class="stone-card rounded-2xl p-10 text-center">
-                   <p class="text-stone-400 text-sm mb-4">No comics or story books in your library right now.</p>
-                   ${showOwnerActions ? `<button type="button" onclick="window.restoreShowcaseComic()" class="px-4 py-2 rounded-xl bg-bronze text-stone-950 text-sm font-semibold hover:bg-bronzelight transition">Restore Showcase Issue #1</button>` : ''}
-                 </div>`
-            }
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">${cards}</div>
           </section>
         `;
         refreshIcons();
@@ -1226,44 +1072,23 @@
 
       window.copyShare = (url) => copyToClipboard(url);
 
-      window.deleteComic = async function (id, fromSettings = false) {
-        if (!isOwnerUnlocked || isReaderModeLockedByUrl()) { window.openOwnerLogin(); return; }
-        const target = comics.find(c => c.id === id);
-        const title = target ? `"${target.title}"` : 'this item';
-        const ok = await showConfirm('Delete Item?', `Permanently remove ${title} from your ${appSettings.appName || 'ShadowVerse'} library?`);
+      window.deleteComic = async function (id) {
+        const ok = await showConfirm('Delete Comic Issue?', 'This removes the selected issue permanently from your local library.');
         if (!ok) return;
         comics = comics.filter(c => c.id !== id);
-        if (supabaseClient && isOwnerUnlocked) {
-          const { error } = await supabaseClient.from('comics').delete().eq('id', id);
-          if (error) showToast('Cloud delete failed: ' + error.message, 'error');
-        }
         saveComicsToStorage();
-        showToast('Item deleted from library.', 'info');
-        if (fromSettings) {
-          renderManageIssuesList();
-        }
-        if (window.location.hash.startsWith('#/read/')) {
-          window.navigate('#/');
-        } else {
-          renderLibraryView();
-        }
+        showToast('Comic deleted.', 'info');
+        renderLibraryView();
       };
 
-      // --- Dual Uploader View (Owner Mode Only) ---
-      window.switchUploadTab = function (tab) {
-        uploadTab = tab;
-        renderUploadView();
-      };
-
+      // --- Upload View (Owner Mode Only) ---
       function renderUploadView() {
         const main = document.getElementById('app-main');
-        const isComic = uploadTab === 'comic';
-
         main.innerHTML = `
           <section class="max-w-4xl mx-auto w-full px-4 sm:px-6 py-8">
             <div class="flex items-center justify-between mb-6">
               <div>
-                <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-100">Upload to ${escapeHtml(appSettings.appName)}</h2>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-100">Upload Comic Issue</h2>
                 <p class="text-sm text-stone-400 mt-1">Publishing as <span class="text-bronzelight font-medium">${escapeHtml(appSettings.creatorName)}</span></p>
               </div>
               <button type="button" onclick="window.navigate('#/')" class="px-3 py-2 rounded-xl border border-stoneborder text-stone-300 hover:bg-stone-800 text-sm transition flex items-center gap-1.5">
@@ -1271,167 +1096,78 @@
               </button>
             </div>
 
-            <!-- Dual Uploader Tabs -->
-            <div class="flex gap-2 mb-6 p-1.5 rounded-2xl bg-[#141210] border border-stoneborder w-fit">
-              <button type="button" onclick="window.switchUploadTab('comic')" class="px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 ${isComic ? 'bg-bronze text-stone-950' : 'text-stone-400 hover:text-white'}">
-                <i data-lucide="images" class="w-4 h-4"></i> Comic Issue
-              </button>
-              <button type="button" onclick="window.switchUploadTab('story')" class="px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 ${!isComic ? 'bg-bronze text-stone-950' : 'text-stone-400 hover:text-white'}">
-                <i data-lucide="book-text" class="w-4 h-4"></i> Story Book (DOC / TXT)
-              </button>
+            <div class="stone-card rounded-2xl p-6 space-y-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-1.5">Issue Title *</label>
+                  <input id="up-title" type="text" placeholder="e.g., Yugan: Kazhugu-Puli #2" value="${escapeHtml(uploadDraft.title)}"
+                    class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Tamil / English Subtitle</label>
+                  <input id="up-subtitle" type="text" placeholder="e.g., யுகன்: நிழல் போர்" value="${escapeHtml(uploadDraft.subtitle)}"
+                    class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm font-tamil" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Story Description</label>
+                <textarea id="up-desc" rows="3" placeholder="Brief summary of this issue..."
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm resize-none">${escapeHtml(uploadDraft.description)}</textarea>
+              </div>
+
+              <div id="dropzone" class="border-2 border-dashed border-stoneborder hover:border-bronze/70 rounded-2xl p-8 text-center bg-[#141210]/60 transition cursor-pointer">
+                <input id="file-input" type="file" multiple accept="image/png,image/jpeg,image/webp" class="hidden" />
+                <div class="w-12 h-12 rounded-2xl bg-bronze/15 border border-bronze/40 flex items-center justify-center mx-auto mb-3">
+                  <i data-lucide="upload-cloud" class="w-6 h-6 text-bronzelight"></i>
+                </div>
+                <p class="text-sm font-semibold text-stone-100">Click to select or drag &amp; drop comic images</p>
+                <p class="text-xs text-stone-400 mt-1">Supports multiple JPG, PNG, and WebP pages</p>
+              </div>
+
+              <div id="pages-preview-section" class="${uploadDraft.pages.length ? '' : 'hidden'}">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-sm font-semibold text-stone-200">Uploaded Pages (<span id="pages-count">${uploadDraft.pages.length}</span>)</h3>
+                  <button type="button" onclick="window.clearDraftPages()" class="text-xs text-red-400 hover:underline">Clear all</button>
+                </div>
+                <div id="pages-preview-list" class="space-y-3 max-h-[380px] overflow-y-auto pr-1"></div>
+              </div>
+
+              <div class="flex justify-end gap-3 pt-4 border-t border-stoneborder/70">
+                <button type="button" onclick="window.navigate('#/')" class="px-5 py-2.5 rounded-xl border border-stoneborder text-stone-300 hover:bg-stone-800 text-sm font-medium transition">Cancel</button>
+                <button type="button" onclick="window.publishComic()" class="px-6 py-2.5 rounded-xl bg-bronze hover:bg-bronzelight text-stone-950 font-bold text-sm transition flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i> Publish Comic
+                </button>
+              </div>
             </div>
-
-            ${isComic ? `
-              <div class="stone-card rounded-2xl p-6 space-y-6">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div class="sm:col-span-2">
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-1.5">Series Name</label>
-                    <input id="up-series" type="text" placeholder="e.g., Yugan: Kazhugu-Puli" value="${escapeHtml(uploadDraft.series)}"
-                      class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Issue #</label>
-                    <input id="up-issue" type="text" placeholder="e.g., 2" value="${escapeHtml(uploadDraft.issueNumber)}"
-                      class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm" />
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-1.5">Issue Title *</label>
-                    <input id="up-title" type="text" placeholder="e.g., Yugan: Shadow War" value="${escapeHtml(uploadDraft.title)}"
-                      class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Tamil / English Subtitle</label>
-                    <input id="up-subtitle" type="text" placeholder="e.g., யுகன்: நிழல் போர்" value="${escapeHtml(uploadDraft.subtitle)}"
-                      class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm font-tamil" />
-                  </div>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Story Description</label>
-                  <textarea id="up-desc" rows="2" placeholder="Brief summary of this issue..."
-                    class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm resize-none">${escapeHtml(uploadDraft.description)}</textarea>
-                </div>
-
-                <div id="dropzone" class="border-2 border-dashed border-stoneborder hover:border-bronze/70 rounded-2xl p-8 text-center bg-[#141210]/60 transition cursor-pointer">
-                  <input id="file-input" type="file" multiple accept="image/png,image/jpeg,image/webp" class="hidden" />
-                  <div class="w-12 h-12 rounded-2xl bg-bronze/15 border border-bronze/40 flex items-center justify-center mx-auto mb-3">
-                    <i data-lucide="upload-cloud" class="w-6 h-6 text-bronzelight"></i>
-                  </div>
-                  <p class="text-sm font-semibold text-stone-100">Click to select multiple comic pages or drag &amp; drop</p>
-                  <p class="text-xs text-stone-400 mt-1">Auto-sorted naturally (page_2 before page_10) &amp; compressed for browser storage</p>
-                </div>
-
-                <div id="pages-preview-section" class="${uploadDraft.pages.length ? '' : 'hidden'}">
-                  <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-sm font-semibold text-stone-200">Uploaded Pages (<span id="pages-count">${uploadDraft.pages.length}</span>)</h3>
-                    <button type="button" onclick="window.clearDraftPages()" class="text-xs text-red-400 hover:underline">Clear all</button>
-                  </div>
-                  <div id="pages-preview-list" class="space-y-3 max-h-[380px] overflow-y-auto pr-1"></div>
-                </div>
-
-                <div class="flex justify-end gap-3 pt-4 border-t border-stoneborder/70">
-                  <button type="button" onclick="window.navigate('#/')" class="px-5 py-2.5 rounded-xl border border-stoneborder text-stone-300 hover:bg-stone-800 text-sm font-medium transition">Cancel</button>
-                  <button type="button" onclick="window.publishComic()" class="px-6 py-2.5 rounded-xl bg-bronze hover:bg-bronzelight text-stone-950 font-bold text-sm transition flex items-center gap-2">
-                    <i data-lucide="sparkles" class="w-4 h-4"></i> Publish Comic Issue
-                  </button>
-                </div>
-              </div>
-            ` : `
-              <div class="stone-card rounded-2xl p-6 space-y-6">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-1.5">Story Book Title *</label>
-                    <input id="st-title" type="text" placeholder="e.g., Chronicles of Kaveri" value="${escapeHtml(storyDraft.title)}"
-                      class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5">Author Name</label>
-                    <input id="st-author" type="text" placeholder="${escapeHtml(appSettings.creatorName)}" value="${escapeHtml(storyDraft.author)}"
-                      class="w-full px-4 py-2.5 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm" />
-                  </div>
-                </div>
-
-                <div id="story-dropzone" class="border-2 border-dashed border-stoneborder hover:border-bronze/70 rounded-2xl p-6 text-center bg-[#141210]/60 transition cursor-pointer">
-                  <input id="story-file-input" type="file" accept=".doc,.docx,.txt,.md,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" class="hidden" />
-                  <div class="w-11 h-11 rounded-2xl bg-bronze/15 border border-bronze/40 flex items-center justify-center mx-auto mb-2.5">
-                    <i data-lucide="file-text" class="w-5 h-5 text-bronzelight"></i>
-                  </div>
-                  <p class="text-sm font-semibold text-stone-100">Upload a .DOC, .DOCX, .TXT, or .MD file</p>
-                  <p class="text-xs text-stone-400 mt-1">Or paste your story directly into the editor below</p>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold uppercase tracking-wider text-bronzelight mb-1.5">Story Content *</label>
-                  <textarea id="st-content" rows="12" placeholder="Write or paste your story chapters here (supports English & Tamil)..."
-                    class="w-full p-4 rounded-xl bg-[#12100e] border border-stoneborder focus:border-bronze focus:outline-none text-stone-100 text-sm font-tamil leading-relaxed resize-y">${escapeHtml(storyDraft.content)}</textarea>
-                </div>
-
-                <div class="flex justify-end gap-3 pt-4 border-t border-stoneborder/70">
-                  <button type="button" onclick="window.navigate('#/')" class="px-5 py-2.5 rounded-xl border border-stoneborder text-stone-300 hover:bg-stone-800 text-sm font-medium transition">Cancel</button>
-                  <button type="button" onclick="window.publishStoryBook()" class="px-6 py-2.5 rounded-xl bg-bronze hover:bg-bronzelight text-stone-950 font-bold text-sm transition flex items-center gap-2">
-                    <i data-lucide="book-plus" class="w-4 h-4"></i> Publish Story Book
-                  </button>
-                </div>
-              </div>
-            `}
           </section>
         `;
 
-        if (isComic) {
-          const dz = document.getElementById('dropzone');
-          const fi = document.getElementById('file-input');
-          dz.onclick = () => fi.click();
-          fi.onchange = (e) => handleFiles(e.target.files);
-          dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('border-bronze'); };
-          dz.ondragleave = () => dz.classList.remove('border-bronze');
-          dz.ondrop = (e) => {
-            e.preventDefault();
-            dz.classList.remove('border-bronze');
-            handleFiles(e.dataTransfer.files);
-          };
+        const dz = document.getElementById('dropzone');
+        const fi = document.getElementById('file-input');
+        dz.onclick = () => fi.click();
+        fi.onchange = (e) => handleFiles(e.target.files);
+        dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('border-bronze'); };
+        dz.ondragleave = () => dz.classList.remove('border-bronze');
+        dz.ondrop = (e) => {
+          e.preventDefault();
+          dz.classList.remove('border-bronze');
+          handleFiles(e.dataTransfer.files);
+        };
 
-          document.getElementById('up-series').oninput = (e) => uploadDraft.series = e.target.value;
-          document.getElementById('up-issue').oninput = (e) => uploadDraft.issueNumber = e.target.value;
-          document.getElementById('up-title').oninput = (e) => uploadDraft.title = e.target.value;
-          document.getElementById('up-subtitle').oninput = (e) => uploadDraft.subtitle = e.target.value;
-          document.getElementById('up-desc').oninput = (e) => uploadDraft.description = e.target.value;
-          renderUploadPages();
-        } else {
-          const sdz = document.getElementById('story-dropzone');
-          const sfi = document.getElementById('story-file-input');
-          sdz.onclick = () => sfi.click();
-          sfi.onchange = (e) => handleStoryFile(e.target.files && e.target.files[0]);
-          sdz.ondragover = (e) => { e.preventDefault(); sdz.classList.add('border-bronze'); };
-          sdz.ondragleave = () => sdz.classList.remove('border-bronze');
-          sdz.ondrop = (e) => {
-            e.preventDefault();
-            sdz.classList.remove('border-bronze');
-            handleStoryFile(e.dataTransfer.files && e.dataTransfer.files[0]);
-          };
+        document.getElementById('up-title').oninput = (e) => uploadDraft.title = e.target.value;
+        document.getElementById('up-subtitle').oninput = (e) => uploadDraft.subtitle = e.target.value;
+        document.getElementById('up-desc').oninput = (e) => uploadDraft.description = e.target.value;
 
-          document.getElementById('st-title').oninput = (e) => storyDraft.title = e.target.value;
-          document.getElementById('st-author').oninput = (e) => storyDraft.author = e.target.value;
-          document.getElementById('st-content').oninput = (e) => storyDraft.content = e.target.value;
-        }
+        renderUploadPages();
         refreshIcons();
       }
 
       async function handleFiles(fileList) {
-        const files = Array.from(fileList || [])
-          .filter(f => f.type.startsWith('image/'))
-          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
-
-        if (!files.length) {
-          showToast('Please select valid image files (JPG, PNG, WebP).', 'error');
-          return;
-        }
-
-        showToast(`Compressing & sorting ${files.length} image(s)...`, 'info');
+        const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+        if (!files.length) return;
         for (const file of files) {
-          const dataUrl = await compressImage(file, 900, 0.72);
+          const dataUrl = await compressImage(file, 1000, 0.8);
           uploadDraft.pages.push({
             id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
             name: file.name,
@@ -1440,39 +1176,9 @@
             noteTa: ''
           });
         }
-        const section = document.getElementById('pages-preview-section');
-        if (section) section.classList.remove('hidden');
+        document.getElementById('pages-preview-section').classList.remove('hidden');
         renderUploadPages();
-        showToast(`Added ${files.length} page(s) in natural order!`, 'success');
-      }
-
-      async function handleStoryFile(file) {
-        if (!file) return;
-        const nameLower = file.name.toLowerCase();
-        const titleEl = document.getElementById('st-title');
-        const contentEl = document.getElementById('st-content');
-
-        if (!storyDraft.title) {
-          storyDraft.title = file.name.replace(/\.(docx?|txt|md)$/i, '');
-          if (titleEl) titleEl.value = storyDraft.title;
-        }
-
-        try {
-          if (nameLower.endsWith('.docx') && window.mammoth && typeof window.mammoth.extractRawText === 'function') {
-            const arrayBuffer = await file.arrayBuffer();
-            const result = await window.mammoth.extractRawText({ arrayBuffer });
-            storyDraft.content = result.value || '';
-            if (contentEl) contentEl.value = storyDraft.content;
-            showToast(`Extracted text from ${file.name}!`, 'success');
-          } else {
-            const text = await file.text();
-            storyDraft.content = text;
-            if (contentEl) contentEl.value = text;
-            showToast(`Loaded ${file.name}!`, 'success');
-          }
-        } catch (err) {
-          showToast('Could not parse this file. Try saving as .docx or .txt, or paste text directly.', 'error');
-        }
+        showToast(`Added ${files.length} page(s).`, 'success');
       }
 
       function renderUploadPages() {
@@ -1509,8 +1215,7 @@
       window.clearDraftPages = () => {
         uploadDraft.pages = [];
         renderUploadPages();
-        const section = document.getElementById('pages-preview-section');
-        if (section) section.classList.add('hidden');
+        document.getElementById('pages-preview-section').classList.add('hidden');
       };
 
       window.publishComic = function () {
@@ -1520,66 +1225,33 @@
 
         const comic = {
           id: 'comic-' + Date.now(),
-          type: 'comic',
-          series: (document.getElementById('up-series')?.value || '').trim(),
-          issueNumber: (document.getElementById('up-issue')?.value || '').trim(),
           title,
           subtitle: (document.getElementById('up-subtitle')?.value || '').trim(),
           description: (document.getElementById('up-desc')?.value || '').trim(),
-          author: appSettings.creatorName || 'ShadowVerse Studio',
+          author: appSettings.creatorName || 'Yugan Studio',
           createdAt: Date.now(),
           isShowcase: false,
           pages: [...uploadDraft.pages]
         };
         comics.unshift(comic);
-        if (saveComicsToStorage()) {
-          uploadDraft = { series: '', issueNumber: '', title: '', subtitle: '', description: '', pages: [] };
-          showToast('Comic issue published!', 'success');
-          window.navigate(`#/read/${encodeURIComponent(comic.id)}`);
-        } else {
-          comics.shift();
-        }
+        saveComicsToStorage();
+        uploadDraft = { title: '', subtitle: '', description: '', pages: [] };
+        showToast('Comic published!', 'success');
+        window.navigate(`#/read/${encodeURIComponent(comic.id)}`);
       };
 
-      window.publishStoryBook = function () {
-        const title = (document.getElementById('st-title')?.value || '').trim();
-        const content = (document.getElementById('st-content')?.value || '').trim();
-        if (!title) { showToast('Please enter a Story Book title.', 'error'); return; }
-        if (!content) { showToast('Please upload a file or paste story content.', 'error'); return; }
-
-        const story = {
-          id: 'story-' + Date.now(),
-          type: 'story',
-          title,
-          author: (document.getElementById('st-author')?.value || appSettings.creatorName || 'ShadowVerse Studio').trim(),
-          description: content.slice(0, 180).replace(/\s+/g, ' '),
-          content,
-          createdAt: Date.now(),
-          isShowcase: false
-        };
-        comics.unshift(story);
-        if (saveComicsToStorage()) {
-          storyDraft = { title: '', author: '', description: '', content: '' };
-          showToast('Story Book published!', 'success');
-          window.navigate(`#/read/${encodeURIComponent(story.id)}`);
-        } else {
-          comics.shift();
-        }
-      };
-
-      // --- Comic Reader View ---
+      // --- Reader View ---
       function renderReaderView(comicId) {
         const main = document.getElementById('app-main');
-        const comic = comics.find(c => c.id === comicId) || comics.find(c => c.type !== 'story');
-        if (!comic || !comic.pages || !comic.pages.length) {
-          window.navigate('#/');
+        const comic = comics.find(c => c.id === comicId) || comics[0];
+        if (!comic) {
+          renderLibraryView();
           return;
         }
         const total = comic.pages.length;
         readerState.pageIndex = Math.max(0, Math.min(total - 1, readerState.pageIndex));
         const page = comic.pages[readerState.pageIndex];
         const shareUrl = getShareLink(comic.id);
-        const showOwnerActions = isOwnerUnlocked && !isReaderModeLockedByUrl();
 
         const zoomCls = readerState.zoom === 'fit-width'
           ? 'w-full max-w-5xl h-auto'
@@ -1638,12 +1310,6 @@
                   <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
                   <span class="hidden sm:inline">Share</span>
                 </button>
-
-                ${showOwnerActions ? `
-                  <button type="button" onclick="window.deleteComic('${escapeHtml(comic.id)}')" title="Delete Issue" class="p-1.5 rounded-xl border border-red-900/60 bg-red-950/30 text-red-300 hover:bg-red-800 hover:text-white transition">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  </button>
-                ` : ''}
               </div>
             </div>
 
@@ -1666,7 +1332,7 @@
                     <h3 class="font-display text-sm font-bold text-bronzelight">Page ${readerState.pageIndex + 1} Notes</h3>
                     <button type="button" onclick="window.toggleNotes()" class="text-stone-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
                   </div>
-                  ${showOwnerActions ? `
+                  ${isOwnerUnlocked ? `
                     <div>
                       <label class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 block mb-1">English Story Note</label>
                       <textarea rows="4" oninput="window.updateLiveNote('noteEn', this.value)"
@@ -1707,106 +1373,11 @@
         refreshIcons();
       }
 
-      // --- Dedicated Story Book Reader View ---
-      function renderStoryReaderView(story) {
-        const main = document.getElementById('app-main');
-        const showOwnerActions = isOwnerUnlocked && !isReaderModeLockedByUrl();
-        const shareUrl = getShareLink(story.id);
-        const themeClass = storyReaderState.theme === 'sepia' ? 'story-theme-sepia' : 'story-theme-dark';
-
-        const paragraphs = String(story.content || '')
-          .split(/\n{2,}/)
-          .map(p => p.trim())
-          .filter(Boolean)
-          .map(p => `<p class="mb-5 whitespace-pre-wrap">${escapeHtml(p)}</p>`)
-          .join('');
-
-        main.innerHTML = `
-          <div class="min-h-screen w-full flex flex-col transition-colors duration-300 ${themeClass}">
-            <!-- Top Bar -->
-            <div class="sticky top-0 z-20 h-14 px-3 sm:px-6 border-b border-stoneborder/70 bg-[#141210]/95 backdrop-blur-md text-stone-100 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <button type="button" onclick="window.navigate('#/')" class="p-2 rounded-xl text-stone-300 hover:bg-stone-800 hover:text-white transition" title="Back to Library">
-                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                </button>
-                <div class="min-w-0">
-                  <h2 class="font-display text-sm sm:text-base font-bold truncate">${escapeHtml(story.title)}</h2>
-                  <p class="text-[11px] text-stone-400 truncate">By ${escapeHtml(story.author || appSettings.creatorName)}</p>
-                </div>
-              </div>
-
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <!-- Font Size -->
-                <button type="button" onclick="window.adjustStoryFont(-2)" class="px-2.5 py-1.5 rounded-xl border border-stoneborder text-xs hover:border-bronze/60 transition" title="Decrease font size">A-</button>
-                <button type="button" onclick="window.adjustStoryFont(2)" class="px-2.5 py-1.5 rounded-xl border border-stoneborder text-xs hover:border-bronze/60 transition" title="Increase font size">A+</button>
-                <!-- Theme Toggle -->
-                <button type="button" onclick="window.toggleStoryTheme()" class="px-2.5 py-1.5 rounded-xl border border-stoneborder text-xs hover:border-bronze/60 transition flex items-center gap-1">
-                  <i data-lucide="${storyReaderState.theme === 'sepia' ? 'moon' : 'sun'}" class="w-3.5 h-3.5"></i>
-                  <span class="hidden sm:inline">${storyReaderState.theme === 'sepia' ? 'Dark' : 'Sepia'}</span>
-                </button>
-                <!-- Share -->
-                <button type="button" onclick="window.copyShare('${escapeHtml(shareUrl)}')" class="px-2.5 py-1.5 rounded-xl border border-bronze/50 text-bronzelight hover:bg-bronze/15 text-xs font-semibold flex items-center gap-1.5 transition">
-                  <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-                  <span class="hidden sm:inline">Share</span>
-                </button>
-                <!-- Owner Delete -->
-                ${showOwnerActions ? `
-                  <button type="button" onclick="window.deleteComic('${escapeHtml(story.id)}')" title="Delete Story Book" class="p-1.5 rounded-xl border border-red-900/60 bg-red-950/30 text-red-300 hover:bg-red-800 hover:text-white transition">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  </button>
-                ` : ''}
-              </div>
-            </div>
-
-            <!-- Scroll Progress Bar -->
-            <div class="sticky top-14 z-20 h-1 w-full bg-black/20">
-              <div id="story-progress-bar" class="h-full bg-bronze transition-all duration-150" style="width: ${storyReaderState.progress}%"></div>
-            </div>
-
-            <!-- Reading Area -->
-            <article class="max-w-3xl w-full mx-auto px-5 sm:px-8 py-10 sm:py-14 font-tamil leading-relaxed" style="font-size: ${storyReaderState.fontSize}px;">
-              <header class="mb-10 pb-6 border-b border-current/15 text-center">
-                <p class="text-xs font-display tracking-[0.25em] uppercase opacity-70 mb-2">ShadowVerse Story Book</p>
-                <h1 class="font-display text-2xl sm:text-4xl font-bold mb-2">${escapeHtml(story.title)}</h1>
-                <p class="text-sm opacity-75">By ${escapeHtml(story.author || appSettings.creatorName)}</p>
-              </header>
-              <div class="story-card-surface">
-                ${paragraphs}
-              </div>
-            </article>
-          </div>
-        `;
-        refreshIcons();
-      }
-
-      window.adjustStoryFont = function (delta) {
-        storyReaderState.fontSize = Math.max(14, Math.min(30, storyReaderState.fontSize + delta));
-        const itemId = decodeURIComponent(window.location.hash.replace('#/read/', '').split('?')[0]);
-        const story = comics.find(c => c.id === itemId && c.type === 'story');
-        if (story) renderStoryReaderView(story);
-      };
-
-      window.toggleStoryTheme = function () {
-        storyReaderState.theme = storyReaderState.theme === 'sepia' ? 'dark' : 'sepia';
-        const itemId = decodeURIComponent(window.location.hash.replace('#/read/', '').split('?')[0]);
-        const story = comics.find(c => c.id === itemId && c.type === 'story');
-        if (story) renderStoryReaderView(story);
-      };
-
-      window.addEventListener('scroll', () => {
-        const bar = document.getElementById('story-progress-bar');
-        if (!bar) return;
-        const docH = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = docH > 0 ? Math.min(100, Math.round((window.scrollY / docH) * 100)) : 0;
-        storyReaderState.progress = pct;
-        bar.style.width = pct + '%';
-      });
-
       window.setReaderPage = (idx) => { readerState.pageIndex = idx; renderReaderView(readerState.comicId); };
       window.prevPage = () => { readerState.pageIndex = Math.max(0, readerState.pageIndex - (readerState.mode === 'double' ? 2 : 1)); renderReaderView(readerState.comicId); };
       window.nextPage = () => {
         const comic = comics.find(c => c.id === readerState.comicId);
-        if (!comic || !comic.pages) return;
+        if (!comic) return;
         readerState.pageIndex = Math.min(comic.pages.length - 1, readerState.pageIndex + (readerState.mode === 'double' ? 2 : 1));
         renderReaderView(readerState.comicId);
       };
@@ -1818,7 +1389,7 @@
       window.toggleNotes = () => { readerState.notesOpen = !readerState.notesOpen; renderReaderView(readerState.comicId); };
       window.updateLiveNote = (field, val) => {
         const comic = comics.find(c => c.id === readerState.comicId);
-        if (comic && comic.pages && comic.pages[readerState.pageIndex]) comic.pages[readerState.pageIndex][field] = val;
+        if (comic && comic.pages[readerState.pageIndex]) comic.pages[readerState.pageIndex][field] = val;
       };
       window.saveLiveNotes = () => {
         saveComicsToStorage();
@@ -1837,7 +1408,6 @@
       loadComics();
       loadOwnerState();
       handleRoute();
-      initializeCloud();
     })();
   </script>
 </body>
